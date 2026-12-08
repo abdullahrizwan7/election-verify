@@ -1,17 +1,16 @@
 "use client";
 
-import { ClipboardCheck, Send, ShieldCheck } from "lucide-react";
+import { Send, ShieldCheck } from "lucide-react";
 import { T, useLang, useT } from "@/components/i18n";
 import { SplitReveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
 const ROLES = [
   { key: "citizen", icon: Send, tone: "bg-tint-coral text-tint-coral-foreground" },
-  { key: "reviewer", icon: ClipboardCheck, tone: "bg-tint-sky text-tint-sky-foreground" },
   { key: "admin", icon: ShieldCheck, tone: "bg-tint-lime text-tint-lime-foreground" },
 ] as const;
 
-/** The three roles in the flow, from a doubtful message to a published answer. */
+/** The two roles in the flow, from a doubtful message to a published answer. */
 export function TeamVoices() {
   const t = useT();
   const lang = useLang();
@@ -29,7 +28,7 @@ export function TeamVoices() {
             <T k="roles.subtitle" />
           </p>
         </div>
-        <Stagger className="grid gap-4 md:grid-cols-3 md:gap-5" gap={0.1}>
+        <Stagger className="grid gap-4 mx-auto max-w-5xl md:grid-cols-2 md:gap-5" gap={0.1}>
           {ROLES.map(({ key, icon: Icon, tone }) => (
             <StaggerItem key={key} variant="pop">
               <div className="glass group flex h-full flex-col rounded-[2rem] bg-card p-7 ring-1 ring-foreground/[0.07] transition-transform duration-500 ease-(--ease-out-soft) hover:-translate-y-1.5 md:p-8">

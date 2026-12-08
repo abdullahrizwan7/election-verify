@@ -1,4 +1,4 @@
-import { ClipboardCheck, Database, UserRound } from "lucide-react";
+import { ShieldCheck, UserRound } from "lucide-react";
 import { demoSignIn } from "@/app/(auth)/actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -10,22 +10,15 @@ const ACCOUNTS = [
     icon: UserRound,
   },
   {
-    role: "reviewer",
-    title: "Reviewer",
-    text: "Read the AI's evidence, decide the verdict and publish it.",
-    icon: ClipboardCheck,
-  },
-  {
     role: "admin",
     title: "Admin",
-    text: "Everything a reviewer can do, plus manage trusted sources.",
-    icon: Database,
+    text: "Review claims, publish verdicts, and manage trusted sources and people.",
+    icon: ShieldCheck,
   },
 ] as const;
 
 const TONES = {
   citizen: "bg-tint-coral text-tint-coral-foreground",
-  reviewer: "bg-tint-sky text-tint-sky-foreground",
   admin: "bg-tint-lime text-tint-lime-foreground",
 } as const;
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AdminAccountForm } from "@/components/admin/admin-account-form";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { RoleForm } from "@/components/admin/role-form";
 import { TableSkeleton } from "@/components/skeletons";
@@ -21,7 +22,7 @@ export default function UsersPage() {
           People <span className="text-muted-foreground/70">and roles.</span>
         </h1>
         <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-          Everyone who has signed in at least once. Make trained fact-checkers Reviewers; Admins can also manage sources and roles.
+          Everyone who has signed in at least once. Make someone an Admin to let them review claims, publish verdicts and manage sources and roles.
           Every change is recorded in the activity log.
         </p>
       </div>
@@ -29,7 +30,27 @@ export default function UsersPage() {
       <Suspense fallback={<TableSkeleton rows={6} />}>
         <PeopleTable />
       </Suspense>
+      <Suspense fallback={null}>
+        <AdminAccounts />
+      </Suspense>
     </main>
+  );
+}
+
+/** Admins sign in with an admin ID and password. Here an admin creates those accounts or resets a password. */
+async function AdminAccounts() {
+  await requireRole("ADMIN", "/admin/users");
+  return (
+    <section className="glass rounded-[2rem] bg-card p-6 ring-1 ring-foreground/[0.07] sm:p-8">
+      <h2 className="text-2xl font-bold tracking-tight">Admin sign-in</h2>
+      <p className="mt-2 max-w-2xl text-muted-foreground">
+        Admins sign in with an admin ID (their email address) and a password. Add a new admin here, or enter an existing
+        person&rsquo;s email to give them a new password. Citizens don&rsquo;t need this: they sign in with Google.
+      </p>
+      <div className="mt-6 max-w-2xl">
+        <AdminAccountForm />
+      </div>
+    </section>
   );
 }
 

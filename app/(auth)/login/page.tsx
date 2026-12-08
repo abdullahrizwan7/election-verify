@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AlertCircle, ClipboardCheck, LockKeyhole, UserRound, UsersRound } from "lucide-react";
+import { AlertCircle, LockKeyhole, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { T } from "@/components/i18n";
 import { Logo } from "@/components/layout/logo";
 import { DemoLoginPanel } from "@/components/auth/demo-login-panel";
 import { GoogleButton } from "@/components/auth/google-button";
-import { MagicLinkForm } from "@/components/auth/magic-link-form";
+import { AdminLoginForm } from "@/components/auth/admin-login-form";
 import { Globe } from "@/components/fx/globe";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,16 +15,15 @@ import { hasSupabase } from "@/lib/config";
 export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, { title: string; text: string }> = {
-  forbidden: { title: "You don't have access to that page", text: "Sign in with a reviewer or admin account to continue." },
-  link: { title: "That sign-in link didn't work", text: "It may have expired. Ask for a new link below." },
-  oauth: { title: "Google sign-in failed", text: "Try again, or use an email link instead." },
-  "google-off": { title: "Google sign-in isn’t set up yet", text: "Use the email link for now. An admin can switch Google on in Supabase." },
+  forbidden: { title: "You don't have access to that page", text: "Sign in with an admin account to continue." },
+  link: { title: "That sign-in didn't work", text: "It may have expired. Try signing in again below." },
+  oauth: { title: "Google sign-in failed", text: "Please try again." },
+  "google-off": { title: "Google sign-in isn’t set up yet", text: "An admin can switch Google on in Supabase." },
 };
 
 const ROLES = [
   { icon: UserRound, key: "citizen" },
-  { icon: ClipboardCheck, key: "reviewer" },
-  { icon: UsersRound, key: "admin" },
+  { icon: ShieldCheck, key: "admin" },
 ] as const;
 
 type SearchParams = Promise<{ next?: string; error?: string }>;
@@ -42,9 +41,9 @@ export default function LoginPage({ searchParams }: { searchParams: SearchParams
   );
 }
 
-const ROLE_TONES = ["bg-tint-coral text-tint-coral-foreground", "bg-tint-sky text-tint-sky-foreground", "bg-tint-lime text-tint-lime-foreground"];
+const ROLE_TONES = ["bg-tint-coral text-tint-coral-foreground", "bg-tint-lime text-tint-lime-foreground"];
 
-/** The left side on large screens: a dark card with the three roles. Hidden on phones. */
+/** The left side on large screens: a dark card with the two roles. Hidden on phones. */
 function BrandPanel() {
   return (
     <section className="relative hidden overflow-hidden rounded-[2.5rem] bg-tint-ink p-10 text-tint-ink-foreground lg:flex lg:min-h-[40rem] lg:flex-col xl:p-12">
@@ -131,20 +130,20 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
 
         <div className="my-6 flex items-center gap-3 text-xs font-semibold text-muted-foreground">
           <span className="h-px flex-1 bg-border" />
-          <T k="login.or" />
+          Admins
           <span className="h-px flex-1 bg-border" />
         </div>
 
-        <MagicLinkForm next={next} />
+        <AdminLoginForm next={next} />
 
         <div className="mt-7 space-y-2 border-t border-foreground/[0.07] pt-5 text-xs text-muted-foreground">
           <p className="flex items-start gap-2">
             <LockKeyhole className="mt-px size-3.5 shrink-0" aria-hidden />
-            No passwords. We only use your name and email, and never post anything for you.
+            Citizens sign in with Google. We only use your name and email, and never post anything for you.
           </p>
           <p className="flex items-start gap-2">
             <UsersRound className="mt-px size-3.5 shrink-0" aria-hidden />
-            Everyone signs in here. Reviewer and admin access comes with your account.
+            Admins use the admin ID and password another admin set up for them.
           </p>
         </div>
       </div>

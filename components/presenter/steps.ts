@@ -46,18 +46,18 @@ export const TOUR: TourStep[] = [
     body: "Seven steps run in the background: read the content, check the source, analyze images, find claims, search fact-checks, gather evidence, and prepare a suggestion. The page updates by itself.",
   },
   {
-    path: "/demo/start?as=reviewer&next=%2Freview",
+    path: "/demo/start?as=admin&next=%2Freview",
     match: /^\/review$/,
     target: '[data-tour="queue"]',
-    title: "3 · The reviewer's queue",
-    body: "Reviewers see everything waiting, with the AI's suggestion and how many people reported each item. They can sort by most reported and use J / K to move.",
+    title: "3 · The admin's review queue",
+    body: "Admins see everything waiting, with the AI's suggestion and how many people reported each item. They can sort by most reported and use J / K to move.",
   },
   {
     path: "/review/ballots-in-river",
     match: /^\/review\/ballots-in-river/,
     target: '[data-tour="evidence-board"]',
     title: "Evidence board",
-    body: "Every piece of evidence linked to the claim it supports (green) or contradicts (red). Reviewers can drag, zoom and click through it.",
+    body: "Every piece of evidence linked to the claim it supports (green) or contradicts (red). Admins can drag, zoom and click through it.",
   },
   {
     path: "/review/ballots-in-river",
@@ -71,14 +71,14 @@ export const TOUR: TourStep[] = [
     match: /^\/review\/ballots-in-river/,
     target: '[data-tour="forensics"]',
     title: "Image forensics",
-    body: "Text inside the photo is found and boxed (here: “SPECIMEN”), photo metadata is read, and reviewers can search for older copies of the image.",
+    body: "Text inside the photo is found and boxed (here: “SPECIMEN”), photo metadata is read, and admins can search for older copies of the image.",
   },
   {
     path: "/review/ballots-in-river",
     match: /^\/review\/ballots-in-river/,
     target: '[data-tour="verdict-form"]',
     title: "4 · A human makes the call",
-    body: "The reviewer picks a rating (keys 1–6), explains it in plain words, and publishes. Every decision is recorded in the activity log.",
+    body: "The admin picks a rating (keys 1–6), explains it in plain words, and publishes. Every decision is recorded in the activity log.",
   },
   {
     path: "/s/polling-hours-message",
@@ -92,7 +92,7 @@ export const TOUR: TourStep[] = [
     match: /^\/review\/analytics/,
     target: '[data-tour="analytics"]',
     title: "Analytics",
-    body: "How many claims arrive, what we conclude, and how often reviewers agree with the AI. The disagreements show why the human check matters.",
+    body: "How many claims arrive, what we conclude, and how often admins agree with the AI. The disagreements show why the human check matters.",
   },
   {
     path: "/about",

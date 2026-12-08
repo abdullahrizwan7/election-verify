@@ -4,7 +4,7 @@
  * depend on the database library directly.
  */
 
-export type Role = "USER" | "REVIEWER" | "ADMIN";
+export type Role = "USER" | "ADMIN";
 export type InputType = "URL" | "TEXT" | "IMAGE";
 export type Status = "QUEUED" | "PROCESSING" | "NEEDS_REVIEW" | "PUBLISHED" | "FAILED";
 export type Verdict =
@@ -113,7 +113,7 @@ export interface SubmissionSummary {
   reportCount: number;
   createdAt: Date;
   publishedAt: Date | null;
-  /** The reviewer working on it, if someone took it on the review board. */
+  /** The admin working on it, if someone took it on the review board. */
   assigneeId: string | null;
   assigneeName: string | null;
 }

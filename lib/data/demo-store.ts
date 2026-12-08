@@ -186,7 +186,7 @@ export const demoStore: Repository = {
     const now = new Date();
     submission.reviews.unshift({
       id: newId("rv"),
-      reviewerName: reviewer?.name ?? reviewer?.email ?? "Reviewer",
+      reviewerName: reviewer?.name ?? reviewer?.email ?? "Admin",
       verdict: input.verdict,
       publicNote: input.publicNote,
       internalNote: input.internalNote ?? null,

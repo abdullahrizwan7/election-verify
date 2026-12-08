@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Evidence } from "@/lib/types";
 
 /**
- * Image forensics for reviewers and the public:
+ * Image forensics for admins and the public:
  * - the words found in the image, outlined right on the picture
  * - a slider comparing the picture with an earlier copy, if we found one
  * - a "terminal" panel with the photo's metadata and the AI's observations

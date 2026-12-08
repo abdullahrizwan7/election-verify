@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function signInAs(page: Page, role: "Citizen" | "Reviewer" | "Admin", next: string) {
+async function signInAs(page: Page, role: "Citizen" | "Admin", next: string) {
   await page.goto(`/login?next=${encodeURIComponent(next)}`);
   await page.getByRole("button", { name: new RegExp(`Continue as ${role}`) }).click();
   // Wait until the sign-in has finished and we've left the login page.
   await page.waitForURL((url) => url.pathname !== "/login");
 }
 
-test("a citizen submits a message and a reviewer publishes the verdict", async ({ page }) => {
+test("a citizen submits a message and an admin publishes the verdict", async ({ page }) => {
   // A unique message, so the duplicate check never sends us to an old result.
   const message = `Test ${Date.now()}: all polling stations will close at noon on election day this year.`;
 
@@ -21,14 +21,14 @@ test("a citizen submits a message and a reviewer publishes the verdict", async (
   // 2. The progress page updates by itself until the evidence is ready
   await expect(page).toHaveURL(/\/s\/[\w-]+\?notice=submitted/);
   const id = new URL(page.url()).pathname.split("/").pop()!;
-  await expect(page.getByText("Evidence collected, waiting for a reviewer")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Evidence collected, waiting for an admin")).toBeVisible({ timeout: 30_000 });
 
   // 3. Citizens can't open the review screen
   await page.goto(`/review/${id}`);
   await expect(page).toHaveURL(/error=forbidden/);
 
-  // 4. Reviewer reads the evidence and publishes a verdict
-  await signInAs(page, "Reviewer", `/review/${id}`);
+  // 4. An admin reads the evidence and publishes a verdict
+  await signInAs(page, "Admin", `/review/${id}`);
   await expect(page).toHaveURL(new RegExp(`/review/${id}$`));
   await expect(page.getByText("AI suggestion")).toBeVisible();
   await page.getByRole("radio", { name: "False" }).click();
@@ -94,14 +94,14 @@ test("search finds published verdicts", async ({ page }) => {
   await expect(page.getByRole("main").getByText(/No published claims match/)).toBeVisible();
 });
 
-test("a reviewer can add evidence they found", async ({ page }) => {
+test("an admin can add evidence they found", async ({ page }) => {
   const title = `Election office phone call ${Date.now()}`;
-  await signInAs(page, "Reviewer", "/review/voter-id-rule");
+  await signInAs(page, "Admin", "/review/voter-id-rule");
   await page.getByLabel("What is it?").fill(title);
   await page.getByRole("button", { name: "Add evidence" }).click();
   // The title also appears on the evidence board, so look in the evidence list.
   await expect(page.locator('[id^="evidence-"]').getByText(title)).toBeVisible();
-  await expect(page.getByText(/added by Demo Reviewer/).first()).toBeVisible();
+  await expect(page.getByText(/added by Demo Admin/).first()).toBeVisible();
 });
 
 test("the method page explains the process", async ({ page }) => {
@@ -110,10 +110,10 @@ test("the method page explains the process", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "How we use AI" })).toBeVisible();
 });
 
-test("an admin can make someone a reviewer, and the change is logged", async ({ page }) => {
+test("an admin can make someone an admin, and the change is logged", async ({ page }) => {
   await signInAs(page, "Admin", "/admin/users");
   const row = page.getByRole("row").filter({ hasText: "citizen@demo.local" });
-  await row.getByLabel("Role").selectOption("REVIEWER");
+  await row.getByLabel("Role").selectOption("ADMIN");
   await row.getByRole("button", { name: "Save" }).click();
   await expect(row.getByText("Saved")).toBeVisible();
   // The admin's own role can't be changed from here.
@@ -122,8 +122,8 @@ test("an admin can make someone a reviewer, and the change is logged", async ({ 
   await expect(page.getByText("Changed a person's role").first()).toBeVisible();
 });
 
-test("a reviewer drags a claim onto the board to take it, then releases it", async ({ page }) => {
-  await signInAs(page, "Reviewer", "/review?view=board");
+test("an admin drags a claim onto the board to take it, then releases it", async ({ page }) => {
+  await signInAs(page, "Admin", "/review?view=board");
   const card = page.locator("[data-column='open'] li").filter({ hasText: /\w/ }).first();
   const title = (await card.locator("p").first().innerText()).trim().slice(0, 20);
   await page.locator("[data-tour='board']").scrollIntoViewIfNeeded();

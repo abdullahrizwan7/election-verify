@@ -26,9 +26,9 @@ export interface Analytics {
   totals: { submitted: number; published: number; pending: number };
   verdicts: { verdict: Verdict; count: number }[];
   byType: { type: InputType; count: number }[];
-  /** How often the reviewer's final verdict matched the AI's suggestion. */
+  /** How often the admin's final verdict matched the AI's suggestion. */
   agreement: { agreed: number; reviewed: number };
-  /** AI suggestion (rows) against the reviewer's final verdict (columns). */
+  /** AI suggestion (rows) against the admin's final verdict (columns). */
   matrix: { ai: Verdict; final: Verdict; count: number }[];
   medianReviewHours: number | null;
   topReported: TopReported[];

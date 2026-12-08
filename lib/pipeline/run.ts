@@ -55,7 +55,7 @@ export async function runStep(submissionId: string, step: PipelineStep): Promise
     await setStepState(submissionId, step.key, "failed");
     if (!step.required) return true;
 
-    const message = error instanceof StepError ? error.userMessage : "Something went wrong while checking this. A reviewer can try again.";
+    const message = error instanceof StepError ? error.userMessage : "Something went wrong while checking this. An admin can try again.";
     await updateSubmission(submissionId, { status: "FAILED", error: message });
     return false;
   }

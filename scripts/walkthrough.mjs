@@ -1,5 +1,5 @@
 /**
- * Records a narrated walkthrough of the real app: how a citizen, a reviewer and an
+ * Records a narrated walkthrough of the real app: how a citizen and an
  * admin use ElectionVerify. A browser clicks through the app in demo mode while
  * captions and a voice-over explain each step.
  *
@@ -42,23 +42,23 @@ const output = resolve(root, PRESENTER ? "docs/ElectionVerify-Walkthrough-Presen
 
 /** Everything the narrator says, in order. `role` colours the caption. */
 const LINES = {
-  intro: { role: null, text: "This is ElectionVerify. During elections, fake news spreads fast on WhatsApp. Anyone can send us a suspicious claim, the system gathers the evidence, and a trained human reviewer publishes the verdict. Let's see how the citizen, the reviewer and the admin each use it." },
+  intro: { role: null, text: "This is ElectionVerify. During elections, fake news spreads fast on WhatsApp. Anyone can send us a suspicious claim, the system gathers the evidence, and a human admin publishes the verdict. Let's see how the citizen, the admin and the admin each use it." },
   citizenCard: { role: "citizen", text: "Part one. The citizen." },
-  home: { role: "citizen", text: "The home page shows live numbers: claims sent in, verdicts published, and claims waiting for a reviewer. Every tile opens the real page." },
+  home: { role: "citizen", text: "The home page shows live numbers: claims sent in, verdicts published, and claims waiting for an admin. Every tile opens the real page." },
   verified: { role: "citizen", text: "Anyone can search verdicts that are already published. No sign-in needed." },
   signin: { role: "citizen", text: "To send a new claim, the citizen signs in with Google or an email link. No passwords. Here we use the demo citizen account." },
   drop: { role: "citizen", text: "A relative forwarded this message in the family WhatsApp group. The citizen simply drags the screenshot onto the page." },
   submit: { role: "citizen", text: "The form opens with the photo attached. They add where they saw it, and press submit." },
   progress: { role: "citizen", text: "Now the checks run by themselves. The text in the photo is read, the claims in it are picked out, and fact-checkers and trusted sources are searched. The citizen can watch each step live." },
-  waiting: { role: "citizen", text: "When the evidence is ready, the claim waits for a human reviewer. The verdict will appear on this same page, and every claim they sent is listed under My claims." },
-  reviewerCard: { role: "reviewer", text: "Part two. The reviewer." },
-  board: { role: "reviewer", text: "Reviewers work on a board. New claims are still being checked, then they need review, then someone reviews them, and finally they're published." },
-  drag: { role: "reviewer", text: "The reviewer drags the new claim into In review. It's now assigned to them, so two reviewers never work on the same claim." },
-  evidence: { role: "reviewer", text: "The claim page shows everything the system found: the text read from the photo, image checks, matching fact-checks and sources, and an AI suggestion, which is only a hint." },
-  verdict: { role: "reviewer", text: "The reviewer makes the final call. This claim is false: polling hours were not changed, and everyone in the queue at closing time can still vote. They write a short public explanation and publish." },
-  published: { role: "reviewer", text: "The verdict is now public. Anyone can read the explanation and the evidence, and share the link back into the WhatsApp group." },
-  adminCard: { role: "admin", text: "Part three. The admin." },
-  people: { role: "admin", text: "The admin manages people. Everyone starts as a citizen, and the admin makes trusted people reviewers, right here." },
+  waiting: { role: "citizen", text: "When the evidence is ready, the claim waits for a human admin. The verdict will appear on this same page, and every claim they sent is listed under My claims." },
+  reviewerCard: { role: "admin", text: "Part two. The admin reviews the claim." },
+  board: { role: "admin", text: "Admins work on a board. New claims are still being checked, then they need review, then someone reviews them, and finally they're published." },
+  drag: { role: "admin", text: "The admin drags the new claim into In review. It's now assigned to them, so two admins never work on the same claim." },
+  evidence: { role: "admin", text: "The claim page shows everything the system found: the text read from the photo, image checks, matching fact-checks and sources, and an AI suggestion, which is only a hint." },
+  verdict: { role: "admin", text: "The admin makes the final call. This claim is false: polling hours were not changed, and everyone in the queue at closing time can still vote. They write a short public explanation and publish." },
+  published: { role: "admin", text: "The verdict is now public. Anyone can read the explanation and the evidence, and share the link back into the WhatsApp group." },
+  adminCard: { role: "admin", text: "Part three. The admin runs the system." },
+  people: { role: "admin", text: "The admin manages people. Everyone starts as a citizen, and the admin makes trusted people admins, right here." },
   sources: { role: "admin", text: "Admins also keep the list of trusted sources, which decides how much evidence from each website counts." },
   analytics: { role: "admin", text: "Analytics show how many claims arrive, how fast they're reviewed, and which verdicts are most common." },
   activity: { role: "admin", text: "And every important action is written to the activity log, so the team stays accountable." },
@@ -67,23 +67,23 @@ const LINES = {
 
 /** The same story in the cartoon presenter's voice: playful, but still explains every step. */
 const CARTOON_LINES = {
-  intro: "Bello! I'm your little yellow guide. During elections, fake news spreads super fast on WhatsApp. Ooh, dangerous! With ElectionVerify, anyone can send a suspicious claim, the system gathers the evidence, and a real human reviewer gives the verdict. Let's go see the citizen, the reviewer, and the admin!",
+  intro: "Bello! I'm your little yellow guide. During elections, fake news spreads super fast on WhatsApp. Ooh, dangerous! With ElectionVerify, anyone can send a suspicious claim, the system gathers the evidence, and a real human admin gives the verdict. Let's go see the citizen, the admin, and the admin!",
   citizenCard: "Part one. The citizen! Hee hee.",
-  home: "This is the home page. Real, live numbers: claims sent in, verdicts published, and claims waiting for a reviewer. Click any tile, and it opens the real page!",
+  home: "This is the home page. Real, live numbers: claims sent in, verdicts published, and claims waiting for an admin. Click any tile, and it opens the real page!",
   verified: "Anyone can search the verdicts that are already published. No sign-in. Easy peasy!",
   signin: "To send a new claim, the citizen signs in with Google or an email link. No passwords! I always forget them anyway.",
   drop: "Uh oh. Somebody forwarded this message in the family WhatsApp group. Very suspicious! The citizen just drags the screenshot onto the page.",
   submit: "The form opens with the photo already attached. Add where you saw it, and press submit. Boop!",
   progress: "Now the machines do the boring work! They read the text in the photo, find the claims, and search fact-checkers and trusted sources. The citizen can watch every step, live.",
-  waiting: "Evidence ready! Now a human reviewer will decide. The verdict appears right here, and all your claims are listed under My claims.",
-  reviewerCard: "Part two. The reviewer!",
-  board: "Reviewers work on a board. New claims are still being checked, then they need review, then someone reviews them, and then, ta-da, published!",
-  drag: "The reviewer drags the new claim into In review. Now it's theirs, so two reviewers never fight over the same claim. No fighting!",
+  waiting: "Evidence ready! Now a human admin will decide. The verdict appears right here, and all your claims are listed under My claims.",
+  reviewerCard: "Part two. The admin checks the claim!",
+  board: "Admins work on a board. New claims are still being checked, then they need review, then someone reviews them, and then, ta-da, published!",
+  drag: "The admin drags the new claim into In review. Now it's theirs, so two admins never fight over the same claim. No fighting!",
   evidence: "The claim page shows everything the system found: the text from the photo, image checks, fact-checks, trusted sources, and an AI suggestion. But the AI only gives a hint!",
   verdict: "The human makes the final call. This claim is false! Polling hours did not change, and everyone in the queue at closing time can still vote. Write a short explanation, and publish!",
   published: "Now the verdict is public! Anyone can read it, see the evidence, and share the link right back into that WhatsApp group. Ha ha!",
-  adminCard: "Part three. The admin, the big boss!",
-  people: "The admin manages people. Everyone starts as a citizen, and the boss makes trusted people reviewers, right here.",
+  adminCard: "Part three. The admin runs the whole system, the big boss!",
+  people: "The admin manages people. Everyone starts as a citizen, and the boss makes trusted people admins, right here.",
   sources: "The admin also keeps the list of trusted sources. It decides how much each website's evidence counts.",
   analytics: "Analytics show how many claims come in, how fast they're reviewed, and which verdicts are most common. Ooh, charts!",
   activity: "And every important action is written in the activity log, so everybody stays honest.",
@@ -260,17 +260,17 @@ try {
     await wait(1200);
     await pointAt(page.getByText(/Reading|text in the image|Checking/i).first()).catch(() => {});
   });
-  await page.getByText("Evidence collected, waiting for a reviewer").waitFor({ timeout: 90_000 });
+  await page.getByText("Evidence collected, waiting for an admin").waitFor({ timeout: 90_000 });
   await say("waiting", async () => {
     await wait(3000);
     await go("/my");
     await pointAt(page.locator(`a[href^='/s/${claimId}']`).first()).catch(() => {});
   });
 
-  // ── Reviewer ──
+  // ── Admin ──
   await say("reviewerCard", async () => {}, { card: true });
   await clearCard();
-  await signInAs("reviewer", "/review?view=board");
+  await signInAs("admin", "/review?view=board");
   await say("board", async () => {
     await page.locator("[data-tour='board']").scrollIntoViewIfNeeded();
     await smoothScroll((await page.locator("[data-tour='board']").boundingBox()).y + (await page.evaluate(() => scrollY)) - 90, 1500);
@@ -325,7 +325,7 @@ try {
     await pointAt(row);
     await wait(500);
     await click(row.getByLabel("Role"));
-    await row.getByLabel("Role").selectOption("REVIEWER");
+    await row.getByLabel("Role").selectOption("ADMIN");
     await wait(400);
     await click(row.getByRole("button", { name: "Save" }));
     await row.getByText("Saved").waitFor();
@@ -456,8 +456,8 @@ console.log(`Saved ${output}`);
 // ── The caption bar, title cards, and a visible mouse pointer ────────────────
 function overlayScript(options) {
   const presenter = Boolean(options?.presenter);
-  const COLORS = { citizen: "#c8f169", reviewer: "#ff9b7a", admin: "#8fd3ff" };
-  const NAMES = { citizen: "Citizen", reviewer: "Reviewer", admin: "Admin" };
+  const COLORS = { citizen: "#c8f169", admin: "#8fd3ff" };
+  const NAMES = { citizen: "Citizen", admin: "Admin" };
   function mount() {
     if (document.getElementById("__wt")) return;
     const style = document.createElement("style");
@@ -517,7 +517,7 @@ function overlayScript(options) {
       const card = host.querySelector(".card");
       const pill = state.role ? `<span class="pill" style="background:${COLORS[state.role]}">${NAMES[state.role]}</span>` : "";
       if (state.card) {
-        const roles = ["citizen", "reviewer", "admin"].map((r) => `<span class="pill" style="background:${COLORS[r]}">${NAMES[r]}</span>`).join("");
+        const roles = ["citizen", "admin"].map((r) => `<span class="pill" style="background:${COLORS[r]}">${NAMES[r]}</span>`).join("");
         const title = state.role ? NAMES[state.role] : "ElectionVerify";
         card.innerHTML = `<div class="roles">${state.role ? pill : roles}</div><h1>${title}</h1><p>${state.text}</p>`;
         card.classList.remove("hide");

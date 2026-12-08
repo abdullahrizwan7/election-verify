@@ -30,7 +30,7 @@ function Tip({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /**
- * The reviewer workspace's slim dark rail, pinned to the left edge: an orange
+ * The admin workspace's slim dark rail, pinned to the left edge: an orange
  * "+" (submit a claim) on top and the workspace tools below.
  */
 export function WorkspaceDock() {

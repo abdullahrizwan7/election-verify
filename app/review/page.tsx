@@ -48,7 +48,7 @@ export default function ReviewPage({ searchParams }: { searchParams: SearchParam
   return (
     <main className="page-enter mx-auto max-w-7xl space-y-8 px-4 pt-8 pb-16 sm:px-6 md:pt-12">
       <PageHeader
-        eyebrow="Reviewer workspace"
+        eyebrow="Admin workspace"
         icon={ClipboardCheck}
         title="Review"
         muted="queue."
@@ -78,7 +78,7 @@ export default function ReviewPage({ searchParams }: { searchParams: SearchParam
 }
 
 async function ReviewDashboard({ searchParams }: { searchParams: SearchParams }) {
-  const user = await requireRole("REVIEWER", "/review");
+  const user = await requireRole("ADMIN", "/review");
   const { status: raw, sort: rawSort, notice, view: rawView } = await searchParams;
   const view = rawView === "board" ? "board" : "list";
   const status = FILTERS.find((f) => f.status === raw)?.status;

@@ -54,7 +54,7 @@ export const reviewSchema = z.object({
   internalNote: optionalText(2000),
 });
 
-/** Evidence a reviewer found by hand (a link, a phone call to an official, a document). */
+/** Evidence an admin found by hand (a link, a phone call to an official, a document). */
 export const manualEvidenceSchema = z.object({
   submissionId: z.string().min(1),
   title: z.string().trim().min(5, { error: "Describe the evidence in a few words." }).max(200),

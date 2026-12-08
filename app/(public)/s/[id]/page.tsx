@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = published ? `${VERDICTS[submission.finalVerdict!].label}: ${submission.title}` : submission.title;
   const description = published
     ? (submission.publicNote ?? VERDICTS[submission.finalVerdict!].description)
-    : "This claim is being checked. A human reviewer publishes every verdict.";
+    : "This claim is being checked. A human admin publishes every verdict.";
   return { title, description, openGraph: { title, description, type: "article" }, twitter: { card: "summary_large_image" } };
 }
 
@@ -231,7 +231,7 @@ function ProgressPanel({ submission }: { submission: SubmissionDetail }) {
               <T k="result.waiting" />
             </h2>
             <p className="text-sm text-muted-foreground">
-              A trained reviewer will read the evidence and publish the verdict here. We never publish an AI verdict
+              An admin will read the evidence and publish the verdict here. We never publish an AI verdict
               without a human check.
             </p>
           </>
@@ -242,7 +242,7 @@ function ProgressPanel({ submission }: { submission: SubmissionDetail }) {
               <T k="result.checking" />
             </h2>
             <p className="text-sm text-muted-foreground">
-              This usually takes about a minute. The list updates on its own. After that, a human reviewer checks the
+              This usually takes about a minute. The list updates on its own. After that, a human admin checks the
               result before it is published.
             </p>
           </>

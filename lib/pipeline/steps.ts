@@ -158,7 +158,7 @@ export const PIPELINE: PipelineStep[] = [
       const text = [submission.text, ocr].filter(Boolean).join("\n\n").trim();
       if (!text) {
         await replaceClaims(id, []);
-        return "done"; // an image with no caption and no text: the reviewer looks at the image itself
+        return "done"; // an image with no caption and no text: the admin looks at the image itself
       }
 
       let claims = isAiConfigured() ? await aiExtractClaims(text).catch(() => []) : [];

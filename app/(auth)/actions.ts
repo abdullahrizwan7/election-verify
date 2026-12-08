@@ -3,12 +3,14 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { defaultRoleFor } from "@/lib/auth";
 import { DEMO_COOKIE } from "@/lib/auth-constants";
 import { hasSupabase } from "@/lib/config";
+import { getProfile, logAction, saveProfile } from "@/lib/data";
 import { DEMO_USERS } from "@/lib/data/demo-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type MagicLinkState = { status: "idle" | "sent" | "error"; message?: string };
+export type AdminSignInState = { error?: string };
 
 /** Only allow redirects to pages on this site (never to another website). */
 function safeNext(value: FormDataEntryValue | null, fallback = "/"): string {
@@ -22,19 +24,42 @@ async function siteOrigin(): Promise<string> {
   return h.get("origin") ?? `http://${h.get("host") ?? "localhost:3000"}`;
 }
 
-export async function sendMagicLink(_prev: MagicLinkState, formData: FormData): Promise<MagicLinkState> {
-  const email = z.email().safeParse(String(formData.get("email") ?? "").trim());
-  if (!email.success) return { status: "error", message: "Enter a valid email address." };
+const adminSignInSchema = z.object({
+  id: z.email({ error: "Enter your admin ID. It is the email address your admin account was made with." }),
+  password: z.string().min(1, { error: "Enter your password." }).max(200),
+});
 
-  const next = safeNext(formData.get("next"));
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: email.data,
-    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },
+/**
+ * Admins sign in with their admin ID (an email address) and a password.
+ * Citizens use Google, so a password account that is not an admin is signed out again.
+ */
+export async function adminSignIn(_prev: AdminSignInState, formData: FormData): Promise<AdminSignInState> {
+  if (!hasSupabase) return { error: "Admin sign-in needs Supabase. Use the demo accounts instead." };
+
+  const parsed = adminSignInSchema.safeParse({
+    id: String(formData.get("id") ?? "").trim().toLowerCase(),
+    password: String(formData.get("password") ?? ""),
   });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check your admin ID and password." };
 
-  if (error) return { status: "error", message: error.message };
-  return { status: "sent", message: `We sent a sign-in link to ${email.data}. Open it on this device.` };
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signInWithPassword({ email: parsed.data.id, password: parsed.data.password });
+  if (error?.status === 429) return { error: "Too many attempts. Wait a minute, then try again." };
+  if (error || !data.user) return { error: "That admin ID and password don't match." };
+
+  const email = data.user.email ?? parsed.data.id;
+  const profile = await getProfile(data.user.id);
+  const isAdmin = profile ? profile.role === "ADMIN" : defaultRoleFor(email) === "ADMIN";
+  if (!isAdmin) {
+    await supabase.auth.signOut();
+    return { error: "This account is not an admin. Citizens sign in with Google." };
+  }
+
+  if (!profile) await saveProfile({ id: data.user.id, email, name: null, role: "ADMIN" });
+  await logAction({ actorId: data.user.id, action: "user.signed_in", meta: { method: "password" } });
+
+  const next = safeNext(formData.get("next"), "/review");
+  redirect(next === "/" ? "/review" : next);
 }
 
 /** Asks Supabase whether the Google provider is switched on (Authentication → Sign In / Providers). */
@@ -79,7 +104,7 @@ export async function demoSignIn(formData: FormData) {
     maxAge: 60 * 60 * 24 * 7,
   });
 
-  const defaultPage = role === "citizen" ? "/submit" : role === "reviewer" ? "/review" : "/admin/sources";
+  const defaultPage = role === "citizen" ? "/submit" : "/review";
   const next = safeNext(formData.get("next"), defaultPage);
   redirect(next === "/" ? defaultPage : next);
 }

@@ -8,18 +8,12 @@
 import { INDIA_SOURCES } from "@/lib/data/sources-india";
 import type { AppUser, Evidence, PipelineSteps, Source, SubmissionDetail } from "@/lib/types";
 
-export const DEMO_USERS: Record<"citizen" | "reviewer" | "admin", AppUser> = {
+export const DEMO_USERS: Record<"citizen" | "admin", AppUser> = {
   citizen: {
     id: "00000000-0000-4000-8000-000000000001",
     email: "citizen@demo.local",
     name: "Demo Citizen",
     role: "USER",
-  },
-  reviewer: {
-    id: "00000000-0000-4000-8000-000000000002",
-    email: "reviewer@demo.local",
-    name: "Demo Reviewer",
-    role: "REVIEWER",
   },
   admin: {
     id: "00000000-0000-4000-8000-000000000003",
@@ -114,7 +108,7 @@ export const DEMO_SUBMISSIONS: (Omit<SubmissionDetail, "assigneeId" | "assigneeN
       evidence({ id: "ev-1c", claimId: "cl-1b", kind: "WEB_SOURCE", title: "Commission confirms voting hours are unchanged", url: "https://dailyledger.example/2026/11/voting-hours-unchanged", publisher: "The Daily Ledger", stance: "REFUTES", snippet: "A commission spokesperson said there are no plans to change polling hours.", publishedAt: daysAgo(7) }),
     ],
     reviews: [
-      { id: "rv-1", reviewerName: "Demo Reviewer", verdict: "FALSE", publicNote: "", internalNote: "Matches the official schedule. Clear case.", createdAt: daysAgo(6, 15) },
+      { id: "rv-1", reviewerName: "Demo Admin", verdict: "FALSE", publicNote: "", internalNote: "Matches the official schedule. Clear case.", createdAt: daysAgo(6, 15) },
     ],
   },
   {
@@ -146,7 +140,7 @@ export const DEMO_SUBMISSIONS: (Omit<SubmissionDetail, "assigneeId" | "assigneeN
       evidence({ id: "ev-2c", claimId: "cl-2a", kind: "WEB_SOURCE", title: "First-time voters get extra weeks to register", url: "https://citywire.example/news/registration-deadline", publisher: "City Wire News", stance: "SUPPORTS", snippet: "Officials confirmed the new deadline of 30 November.", publishedAt: daysAgo(4) }),
     ],
     reviews: [
-      { id: "rv-2", reviewerName: "Demo Reviewer", verdict: "ACCURATE", publicNote: "", internalNote: null, createdAt: daysAgo(4, 13) },
+      { id: "rv-2", reviewerName: "Demo Admin", verdict: "ACCURATE", publicNote: "", internalNote: null, createdAt: daysAgo(4, 13) },
     ],
   },
   {
@@ -180,7 +174,7 @@ export const DEMO_SUBMISSIONS: (Omit<SubmissionDetail, "assigneeId" | "assigneeN
       evidence({ id: "ev-3e", claimId: "cl-3a", kind: "FACT_CHECK", title: "Old football crowd photo shared as election rally", url: "https://truthlens.example/checks/riverton-crowd", publisher: "TruthLens", rating: "Misleading", stance: "REFUTES", publishedAt: daysAgo(3) }),
     ],
     reviews: [
-      { id: "rv-3", reviewerName: "Demo Reviewer", verdict: "MISLEADING", publicNote: "", internalNote: "Confirmed the 2022 article by hand.", createdAt: daysAgo(3, 12) },
+      { id: "rv-3", reviewerName: "Demo Admin", verdict: "MISLEADING", publicNote: "", internalNote: "Confirmed the 2022 article by hand.", createdAt: daysAgo(3, 12) },
     ],
   },
   {
@@ -209,7 +203,7 @@ export const DEMO_SUBMISSIONS: (Omit<SubmissionDetail, "assigneeId" | "assigneeN
       evidence({ id: "ev-4b", claimId: "cl-4a", kind: "WEB_SOURCE", title: "About the Ballot Box Gazette", url: "https://ballotboxgazette.example/about", publisher: "The Ballot Box Gazette", stance: "REFUTES", snippet: "Every story on this site is satire. Please do not take it seriously." }),
     ],
     reviews: [
-      { id: "rv-4", reviewerName: "Demo Reviewer", verdict: "SATIRE", publicNote: "", internalNote: null, createdAt: daysAgo(2, 16) },
+      { id: "rv-4", reviewerName: "Demo Admin", verdict: "SATIRE", publicNote: "", internalNote: null, createdAt: daysAgo(2, 16) },
     ],
   },
   {

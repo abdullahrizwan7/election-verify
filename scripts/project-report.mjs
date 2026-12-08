@@ -6,7 +6,7 @@
  *   node scripts/project-report.mjs
  *
  * Screenshots of the current design are read from private/shots/ (take them with
- * the app running); reviewer screens come from docs/screenshots/ (npm run docs:pdf).
+ * the app running); admin screens come from docs/screenshots/ (npm run docs:pdf).
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -99,10 +99,10 @@ const PIPELINE = [
 ];
 
 const MODELS = [
-  ["Profile", "id, email, name, role (USER / REVIEWER / ADMIN)", "Everyone who signs in."],
+  ["Profile", "id, email, name, role (USER / ADMIN)", "Everyone who signs in."],
   ["Submission", "type (LINK / TEXT / IMAGE), url, text, imagePath, contentHash, imageHash, reportCount, status, steps, aiVerdict, aiConfidence, aiSummary, finalVerdict, publicNote", "One thing a citizen asked us to check."],
   ["Claim", "submissionId, text, position", "A single checkable statement pulled out of a submission."],
-  ["Evidence", "kind, title, url, publisher, rating, stance, snippet, data", "Source info, fact-checks, web results, image findings, reviewer notes."],
+  ["Evidence", "kind, title, url, publisher, rating, stance, snippet, data", "Source info, fact-checks, web results, image findings, admin notes."],
   ["Review", "submissionId, reviewerId, verdict, publicNote, internalNote", "The human decision that gets published."],
   ["Source", "domain, name, type, trust (0–100)", "Trusted-sources list (ECI, PIB, fact-checkers, news, satire)."],
   ["AuditLog", "actorId, action, submissionId, meta", "Who did what and when. Never edited or deleted."],
@@ -116,8 +116,8 @@ const ROUTES = [
   ["/login", "Google sign-in or email link", "Everyone"],
   ["/submit", "Submit a link, message or image (10 per hour)", "Signed in"],
   ["/my", "My submissions and their status", "Signed in"],
-  ["/review, /review/[id]", "Review queue; evidence, AI suggestion, publish verdict", "Reviewer"],
-  ["/review/analytics", "Trends, verdict mix, review speed", "Reviewer"],
+  ["/review, /review/[id]", "Review queue; evidence, AI suggestion, publish verdict", "Admin"],
+  ["/review/analytics", "Trends, verdict mix, review speed", "Admin"],
   ["/admin/users, /sources, /activity, /setup", "People and roles, trusted sources, audit log, service status", "Admin"],
   ["/api/search, /api/inngest, /auth/callback", "Search API, background jobs, sign-in callback", "System"],
 ];
@@ -195,11 +195,11 @@ const html = `<!doctype html><html><head><meta charset="utf-8" />
   <div style="position:relative">
     <div class="brand"><span class="logo">✓</span> ElectionVerify</div>
     <h1>Check election news<br /><span class="orange">before you share it.</span></h1>
-    <p class="lead">Project report for the team: what we built, how it works, the technology behind it, and how to run and deploy it. AI gathers the evidence; a human reviewer always makes the final call.</p>
+    <p class="lead">Project report for the team: what we built, how it works, the technology behind it, and how to run and deploy it. AI gathers the evidence; a human admin always makes the final call.</p>
     <div class="chips"><span class="chip">Next.js 16</span><span class="chip">Supabase</span><span class="chip">Gemini AI</span><span class="chip">Google Fact Check</span><span class="chip">Tavily</span><span class="chip">Vercel</span><span class="chip">English · हिन्दी · اردو</span></div>
     <div class="team">
       <div class="member">${people.abdullah ? `<img src="${people.abdullah}" />` : ""}<b>Abdullah Rizwan</b><span>Admin · project lead</span></div>
-      <div class="member">${people.uday ? `<img src="${people.uday}" />` : ""}<b>Uday</b><span>Reviewer</span></div>
+      <div class="member">${people.uday ? `<img src="${people.uday}" />` : ""}<b>Uday</b><span>Admin · reviews claims</span></div>
       <div class="member">${people.sandeep ? `<img src="${people.sandeep}" />` : ""}<b>Sandeep</b><span>Citizen</span></div>
     </div>
     <div class="links">
@@ -216,19 +216,18 @@ const html = `<!doctype html><html><head><meta charset="utf-8" />
   <div class="flow">
     <div><i>01</i><b>Submit</b>A citizen sends a news link, a forwarded message or a screenshot.</div>
     <div><i>02</i><b>Evidence</b>In about a minute the system checks the source, fact-checkers and trusted news.</div>
-    <div><i>03</i><b>Human review</b>A reviewer reads the evidence and the AI suggestion, then decides.</div>
+    <div><i>03</i><b>Human review</b>An admin reads the evidence and the AI suggestion, then decides.</div>
     <div><i>04</i><b>Published</b>A verdict with a plain-language explanation, free to search and share.</div>
   </div>
-  <h3>Three roles</h3>
+  <h3>Two roles</h3>
   ${table(["Role", "Can do", "In our team"], [
     ["Citizen (USER)", "Submit claims (10 per hour), follow progress, see own submissions", "Sandeep"],
-    ["Reviewer", "Review queue, evidence board, add evidence, publish verdicts, analytics", "Uday"],
-    ["Admin", "Everything above + trusted sources, audit log, service setup", "Abdullah Rizwan"],
+    ["Admin", "Review queue, evidence board, add evidence, publish verdicts, analytics, people and roles, trusted sources, audit log, service setup", "Abdullah Rizwan, Uday"],
   ])}
-  <p>Everyone uses the same login (Google or email link). The role comes from the account: emails listed in <code>ADMIN_EMAILS</code> become admins; reviewers are set in the database. Signed-out visitors can read and search every published verdict.</p>
+  <p>Everyone uses the same login (Google or email link). The role comes from the account: emails listed in <code>ADMIN_EMAILS</code> become admins, and an admin can make anyone else an admin from the People page. Signed-out visitors can read and search every published verdict.</p>
   <h3>Six verdicts</h3>
   <div class="chips"><span class="chip" style="background:#dcf5e5">Accurate</span><span class="chip" style="background:#fdecc8">Misleading</span><span class="chip" style="background:#fde3cf">Missing context</span><span class="chip" style="background:#fbd5d5">False</span><span class="chip" style="background:#e7e5e4">Unverified</span><span class="chip" style="background:#e9e0fb">Satire</span></div>
-  ${figure(shots.hero, "The new home page: floating navigation islands, animated headline and a tilting preview of the reviewer workspace with live numbers.", "small")}
+  ${figure(shots.hero, "The new home page: floating navigation islands, animated headline and a tilting preview of the admin workspace with live numbers.", "small")}
   <div class="foot"><span>ElectionVerify · Project report</span><span>2</span></div>
 </section>
 
@@ -236,7 +235,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8" />
   <h2><span class="num">02</span>The checking pipeline</h2>
   <p>Every submission runs through seven steps in the background. The result page shows each step live. If an API key is missing, a step is skipped or falls back to built-in rules, so the app never breaks.</p>
   ${table(["#", "Step", "What happens"], PIPELINE)}
-  <div class="note"><b>AI never publishes.</b> Gemini only suggests a verdict and must cite the evidence it used (e.g. <code>ev-5c</code>). Citations are validated, user text is wrapped to resist prompt injection, and the final verdict is always chosen by a human reviewer.</div>
+  <div class="note"><b>AI never publishes.</b> Gemini only suggests a verdict and must cite the evidence it used (e.g. <code>ev-5c</code>). Citations are validated, user text is wrapped to resist prompt injection, and the final verdict is always chosen by a human admin.</div>
   <h3>Key features</h3>
   <div class="grid2">
     <div class="card olive"><h3>Smart claim checks</h3><p>Source reputation with 33 real Indian sources (ECI, PIB, Alt News, BOOM, FACTLY…), domain age, claim extraction, duplicate detection (same text or re-saved image) with a report counter.</p></div>
@@ -244,7 +243,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8" />
     <div class="card rust"><h3>Image forensics</h3><p>OCR with word boxes, EXIF metadata, perceptual hash to find earlier copies, reverse image search links, AI observations marked as "not proof".</p></div>
     <div class="card ink"><h3>Trust & accountability</h3><p>Roles checked on the server for every action, audit log of every step, hourly limits, safe link fetching, security headers, shareable result cards.</p></div>
   </div>
-  <p style="margin-top:4mm">Also: a drag-and-drop review board (reviewers take claims so nobody checks the same one twice), drop or paste a screenshot or link on any page to submit it, 11 Indian languages (English and Hindi first, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Urdu), a lighter fast layout on phones, an admin page to manage people and roles, search across verified claims, analytics for reviewers, presenter mode for demos, offline page (PWA), ⌘K command palette, dark and light themes, and a 94-second narrated intro video.</p>
+  <p style="margin-top:4mm">Also: a drag-and-drop review board (admins take claims so nobody checks the same one twice), drop or paste a screenshot or link on any page to submit it, 11 Indian languages (English and Hindi first, plus Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Urdu), a lighter fast layout on phones, an admin page to manage people and roles, search across verified claims, analytics for admins, presenter mode for demos, offline page (PWA), ⌘K command palette, dark and light themes, and a 94-second narrated intro video.</p>
   <div class="foot"><span>ElectionVerify · Project report</span><span>3</span></div>
 </section>
 
@@ -275,7 +274,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8" />
 <pre><code>app/                  Pages and API routes (Next.js App Router)
   (public)/           Home, verified, submit, result, about, my
   (auth)/login        Login page and sign-in actions
-  review/  admin/     Reviewer and admin areas
+  review/  admin/     Admin and admin areas
 components/           UI: home, evidence, review, layout, fx, ui (shadcn)
 lib/
   pipeline/           The 7 checking steps, safe fetch, OCR, hashing, rules
@@ -294,7 +293,7 @@ proxy.ts              Runs before every request (Next.js 16 middleware)</code></
 <section class="page">
   <h2><span class="num">06</span>Security, quality and testing</h2>
   <ul class="tight">
-    <li><b>Server-side permissions:</b> every action re-checks the role (submit needs sign-in, publish needs Reviewer, sources need Admin). Restricted pages redirect to login.</li>
+    <li><b>Server-side permissions:</b> every action re-checks the role (submit needs sign-in, publishing and sources need Admin). Restricted pages redirect to login.</li>
     <li><b>Safe link fetching:</b> blocks private and internal network addresses (SSRF protection), size and time limits.</li>
     <li><b>Spam limits:</b> 10 submissions per person per hour; duplicates are merged and counted.</li>
     <li><b>Private uploads:</b> images live in a private Supabase bucket and are shown through short-lived signed links. Large photos are resized in the browser first, so uploads stay small.</li>
@@ -332,9 +331,9 @@ cp .env.example .env        # add keys (ask Abdullah), or leave empty for demo m
 npm run dev                 # http://localhost:3000
 npm test                    # unit tests
 npm run check:services      # verify every key works</code></pre>
-  <div class="note">Without any keys the app runs in <b>demo mode</b>: sample data in memory and one-click sign-in as Citizen, Reviewer or Admin. Perfect for trying it out.</div>
+  <div class="note">Without any keys the app runs in <b>demo mode</b>: sample data in memory and one-click sign-in as Citizen or Admin. Perfect for trying it out.</div>
   <h3>Design</h3>
-  <p>The look follows the Cognify project's "floating dock" design system: a light pastel-mesh background (with a matching ink dark mode), frosted glass cards, the Urbanist font, black pill buttons with an orange accent, and four tile colours (lime, coral, sky, ink). The header is three floating islands with a sliding black "active" pill; the reviewer workspace adds a dark dock on the left. Motion (the <code>motion</code> library) gives word-by-word headlines, magnetic buttons, staggered cards and a tilting dashboard preview, and switches off for people who turn animations off.</p>
+  <p>The look follows the Cognify project's "floating dock" design system: a light pastel-mesh background (with a matching ink dark mode), frosted glass cards, the Urbanist font, black pill buttons with an orange accent, and four tile colours (lime, coral, sky, ink). The header is three floating islands with a sliding black "active" pill; the admin workspace adds a dark dock on the left. Motion (the <code>motion</code> library) gives word-by-word headlines, magnetic buttons, staggered cards and a tilting dashboard preview, and switches off for people who turn animations off.</p>
   <div class="foot"><span>ElectionVerify · Project report</span><span>8</span></div>
 </section>
 
@@ -349,7 +348,7 @@ npm run check:services      # verify every key works</code></pre>
 </section>
 
 <section class="page">
-  <h2><span class="num">09</span>Reviewer tools</h2>
+  <h2><span class="num">09</span>Admin tools</h2>
   ${figure(shots.queue, "Review board: drag a claim to “In review” to take it (press and hold on a phone), then write the verdict.", "", 78)}
   <div class="grid2">
     ${figure(shots.board, "Evidence board: how evidence relates to the claims.", "", 48)}

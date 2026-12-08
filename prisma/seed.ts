@@ -66,7 +66,7 @@ async function main() {
         data: {
           id: review.id,
           submissionId: s.id,
-          reviewerId: DEMO_USERS.reviewer.id,
+          reviewerId: DEMO_USERS.admin.id,
           verdict: review.verdict,
           publicNote: s.publicNote ?? "",
           internalNote: review.internalNote,

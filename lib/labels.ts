@@ -94,7 +94,7 @@ export const PIPELINE_STEPS: { key: PipelineStepKey; label: string; description:
   { key: "claims", label: "Find the claims", description: "Split the content into statements that can be checked." },
   { key: "factCheck", label: "Search fact-checks", description: "Look for existing fact-checks of the same claim." },
   { key: "webEvidence", label: "Gather evidence", description: "Find sources that support or contradict each claim." },
-  { key: "synthesize", label: "Prepare for review", description: "Summarize the evidence for a human reviewer." },
+  { key: "synthesize", label: "Prepare for review", description: "Summarize the evidence for an admin to decide." },
 ];
 
 export const EVIDENCE_KINDS: Record<EvidenceKind, string> = {
@@ -105,7 +105,7 @@ export const EVIDENCE_KINDS: Record<EvidenceKind, string> = {
   IMAGE_METADATA: "Image metadata",
   OCR_TEXT: "Text found in the image",
   AI_IMAGE_NOTES: "AI image observations",
-  MANUAL: "Added by a reviewer",
+  MANUAL: "Added by an admin",
 };
 
 export const STANCES: Record<Stance, { label: string; className: string }> = {
@@ -135,10 +135,11 @@ export const ACTIONS: Record<string, string> = {
   "submission.assigned": "Took a claim to review",
   "submission.released": "Gave a claim back to the queue",
   "user.signed_in": "Signed in",
+  "user.admin_created": "Created an admin account",
+  "user.admin_password_set": "Set an admin's password",
 };
 
 export const ROLES: Record<Role, string> = {
   USER: "Citizen",
-  REVIEWER: "Reviewer",
   ADMIN: "Admin",
 };

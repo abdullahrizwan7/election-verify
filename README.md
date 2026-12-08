@@ -2,7 +2,7 @@
 
 **An AI-assisted platform for checking election information.** Citizens submit a news link, a forwarded
 message or an image. The system gathers evidence (source reputation, existing fact-checks, supporting and
-contradicting sources, image metadata and text in images), and a **human reviewer** decides and publishes
+contradicting sources, image metadata and text in images), and a **human admin** decides and publishes
 the verdict.
 
 > The AI only suggests. Nothing is published without a person checking it.
@@ -26,16 +26,15 @@ you sign in by picking a role, and the checks use free built-in methods instead 
 | Demo account | Can do |
 |---|---|
 | Citizen | Submit links, text and images. Follow their progress. Up to 10 per hour. |
-| Reviewer | Everything above, plus the review queue, publishing verdicts and re-running checks. |
-| Admin | Everything above, plus trusted sources, the activity log and the setup page. |
+| Admin | Everything above, plus the review queue, publishing verdicts, re-running checks, people and roles, trusted sources, the activity log and the setup page. |
 
 **Suggested demo for class**
 
 1. Sign in as **Citizen** and submit a message or a news link. Watch the steps tick off live.
-2. Sign in as **Reviewer**. Open your item, or *"Photo claims marked ballot papers…"* from the sample data.
+2. Sign in as **Admin**. Open your item, or *"Photo claims marked ballot papers…"* from the sample data.
 3. Show the AI suggestion. Click a citation like `ev-5c` to jump to its evidence.
 4. Pick a verdict, write the public explanation, and publish.
-5. Open the public result page. Then, as **Admin**, show the activity log and the Setup page.
+5. Open the public result page. Then show the activity log and the Setup page.
 
 ---
 
@@ -54,13 +53,13 @@ Each submission goes through these steps in the background. The result page show
 | Gather evidence | Finds news and official pages about each claim | Tavily search (+ Gemini for stance) | Skipped |
 | Prepare for review | Suggests a verdict with cited evidence | Gemini API | Built-in rules |
 
-Reviewers also get one-click **reverse image search** buttons (Google Lens, TinEye) to find older copies of
+Admins also get one-click **reverse image search** buttons (Google Lens, TinEye) to find older copies of
 a photo, and can **add evidence they found themselves** (for example a call to the election office).
 
 **Duplicates:** the exact same content sent again is counted as an extra report ("Reported 14×") instead of
 being checked twice, and the review queue can sort by most reported. Images also get a **perceptual
 fingerprint** (`lib/pipeline/image-hash.ts`), so a photo that was resized or re-compressed by WhatsApp is
-recognised, and reviewers see the earlier submission and its verdict.
+recognised, and admins see the earlier submission and its verdict.
 
 **For the public:** search and filter verified claims, a "My submissions" page, share buttons
 (WhatsApp, copy link), and link previews with the verdict drawn on the image.
@@ -70,8 +69,8 @@ steps run right after the page responds (Next.js `after()`), which is fine for d
 
 ### Safety measures worth explaining
 
-1. **Human in the loop.** The AI's verdict (`aiVerdict`) is stored apart from the reviewer's
-   (`finalVerdict`), and only the reviewer's is ever shown to the public.
+1. **Human in the loop.** The AI's verdict (`aiVerdict`) is stored apart from the admin's
+   (`finalVerdict`), and only the admin's is ever shown to the public.
 2. **Checked citations.** The AI summary cites evidence by ID. The review screen links each citation and
    highlights in red any ID that doesn't exist, so invented sources stand out.
 3. **Prompt injection.** Submitted text is wrapped in `<content>` tags, and the AI is told never to follow
@@ -104,10 +103,10 @@ A dark "mission control" look by default, with a light theme one click away (sun
 ### Presentation features
 
 - **Presenter mode:** click “Watch the guided demo” on the home page (or Ctrl/⌘ + K → Start presenter mode).
-  A 12-step tour walks through the citizen, reviewer, public and admin views, switching demo accounts
+  A 12-step tour walks through the citizen, public and admin views, switching demo accounts
   and spotlighting each feature. Use → / ← to move and Esc to exit.
 - **Analytics dashboard** (`/review/analytics`): claims per day, verdicts, median review time, and an
-  AI-vs-reviewer agreement grid. Demo mode adds clearly labelled sample history.
+  AI-vs-admin agreement grid. Demo mode adds clearly labelled sample history.
 - **Animated pipeline map**, interactive **evidence board** (React Flow), and **image forensics**
   (word boxes on the image, metadata readout, comparison slider).
 - **Command palette** (Ctrl/⌘ + K) and **keyboard shortcuts** (press ? to see them).
@@ -129,7 +128,7 @@ each user uses it, with real screenshots. To rebuild it after changes, start the
 | Framework | Next.js 16 (App Router, Server Actions, Cache Components, `proxy.ts`) + TypeScript |
 | UI | Tailwind CSS 4, shadcn/ui (Radix), lucide icons |
 | Database | PostgreSQL + Prisma 7 (Supabase free tier, or local Postgres) |
-| Login and storage | Supabase Auth (email link + Google) and Supabase Storage |
+| Login and storage | Supabase Auth (Google for citizens, admin ID + password for admins) and Supabase Storage |
 | Background jobs | Inngest (free plan) |
 | AI | Google Gemini API (free tier), behind a small swappable module in `lib/ai/` |
 | Evidence | Google Fact Check Tools API, Tavily, RDAP, Readability, exifr, tesseract.js |
@@ -150,7 +149,7 @@ app/                          Pages (each folder = a URL)
 ├─ (auth)/                    Sign-in page and sign-in/out Server Actions
 ├─ auth/callback/route.ts     Where Supabase sends people back after signing in
 ├─ api/inngest/route.ts       Endpoint Inngest calls to run pipeline steps
-├─ review/                    Review queue and workspace (Reviewer role)
+├─ review/                    Review queue and workspace (Admin role)
 ├─ admin/                     Trusted sources, activity log, setup (Admin role)
 ├─ error.tsx, not-found.tsx   Friendly error pages
 └─ layout.tsx                 Header, footer and demo banner
@@ -265,7 +264,7 @@ GitHub runs lint, types, unit tests, the build and the browser tests on every pu
 | 3 | Pipeline: safe link reading, article extraction, source reputation, claims | ✅ Done |
 | 4 | Fact-check search, web evidence, AI suggestion with citations | ✅ Done (needs free keys) |
 | 5 | Image metadata, OCR, AI image notes, reverse image search links | ✅ Done |
-| 6 | Re-run, reviewer evidence, duplicate reports, queue sorting, activity log, setup page | ✅ Done |
+| 6 | Re-run, admin-added evidence, duplicate reports, queue sorting, activity log, setup page | ✅ Done |
 | 7 | Tests (72 unit, 8 browser), CI, sitemap, security headers, method page, key checker | ✅ Done |
 | + | Real services connected: Supabase, Gemini, Google Fact Check, Tavily; Indian trusted sources; code on GitHub | ✅ Done |
 | + | Google sign-in; live on Vercel at election-verify.vercel.app | ✅ Done |

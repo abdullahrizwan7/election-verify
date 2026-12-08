@@ -6,7 +6,7 @@ import { ImageUp } from "lucide-react";
 import { toast } from "sonner";
 import { readTransfer, setCapture, type Capture } from "@/lib/capture";
 
-/** Quick capture works on the public pages, not in the reviewer workspace. */
+/** Quick capture works on the public pages, not in the admin workspace. */
 const PUBLIC_PATHS = /^\/($|verified|s\/|submit|about|my)/;
 
 /**
