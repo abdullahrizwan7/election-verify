@@ -25,15 +25,12 @@ export async function searchFactChecks(claims: Claim[]): Promise<NewEvidence[]> 
   const results: NewEvidence[] = [];
   const seen = new Set<string>();
 
-  for (const claim of claims.slice(0, 3)) {
-    const params = new URLSearchParams({ query: claim.text.slice(0, 250), pageSize: "5", key: services.factCheck.apiKey });
-    const response = await fetch(`https://factchecktools.googleapis.com/v1alpha1/claims:search?${params}`, {
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!response.ok) throw new Error(`Fact Check API error ${response.status}`);
-    const data = (await response.json()) as ClaimSearchResponse;
+  // Ask about every claim at the same time, then go through the answers in claim order.
+  const picked = claims.slice(0, 3);
+  const answers = await Promise.all(picked.map((claim) => search(claim.text)));
 
-    for (const found of data.claims ?? []) {
+  for (const [index, claim] of picked.entries()) {
+    for (const found of answers[index].claims ?? []) {
       const review = found.claimReview?.[0];
       if (!review?.url || seen.has(review.url)) continue;
       seen.add(review.url);
@@ -53,4 +50,13 @@ export async function searchFactChecks(claims: Claim[]): Promise<NewEvidence[]> 
     }
   }
   return results;
+}
+
+async function search(text: string): Promise<ClaimSearchResponse> {
+  const params = new URLSearchParams({ query: text.slice(0, 250), pageSize: "5", key: services.factCheck.apiKey });
+  const response = await fetch(`https://factchecktools.googleapis.com/v1alpha1/claims:search?${params}`, {
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error(`Fact Check API error ${response.status}`);
+  return (await response.json()) as ClaimSearchResponse;
 }

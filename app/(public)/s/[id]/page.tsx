@@ -9,8 +9,8 @@ import { T } from "@/components/i18n";
 import { EvidenceBoard } from "@/components/evidence/evidence-board";
 import { EVIDENCE_GROUPS, EvidenceList } from "@/components/evidence/evidence-list";
 import { ForensicsViewer } from "@/components/evidence/forensics-viewer";
-import { PipelineMap } from "@/components/pipeline-map";
-import { PipelineProgress } from "@/components/pipeline-progress";
+import { CurrentStep, PipelineMap } from "@/components/pipeline-map";
+import { PipelineProgress, ProgressBar, pipelineProgress } from "@/components/pipeline-progress";
 import { ShareButtons } from "@/components/share-buttons";
 import { DetailSkeleton } from "@/components/skeletons";
 import { StatusBadge } from "@/components/status-badge";
@@ -207,50 +207,73 @@ function VerdictPanel({ submission }: { submission: SubmissionDetail }) {
 
 function ProgressPanel({ submission }: { submission: SubmissionDetail }) {
   const stillRunning = submission.status === "QUEUED" || submission.status === "PROCESSING";
+  const { finished, total, percent } = pipelineProgress(submission.steps);
+  const tone =
+    submission.status === "FAILED"
+      ? { icon: AlertTriangle, bubble: "bg-destructive/10 text-destructive" }
+      : submission.status === "NEEDS_REVIEW"
+        ? { icon: UserCheck, bubble: "bg-amber-500/15 text-amber-600 dark:text-amber-400" }
+        : { icon: Clock, bubble: "bg-glow/10 text-glow" };
+  const Icon = tone.icon;
 
   return (
-    <section className="glass relative grid gap-6 overflow-hidden rounded-[2.5rem] bg-card p-6 ring-1 ring-foreground/[0.07] md:grid-cols-[1fr_1.2fr] md:p-9" data-tour="pipeline">
-      <div aria-hidden className="orb pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-tint-sky/60 blur-3xl" />
-      <div aria-hidden className="orb pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-tint-lime/50 blur-3xl [animation-delay:-8s]" />
-      {stillRunning && <AutoRefresh />}
-      <PipelineMap steps={submission.steps} className="relative mb-2 md:col-span-2" />
-      <div className="relative space-y-3">
-        {submission.status === "FAILED" ? (
-          <>
-            <AlertTriangle className="size-6 text-destructive" aria-hidden />
-            <h2 className="text-2xl font-bold tracking-tight">We couldn’t finish checking this</h2>
-            <p className="text-sm text-muted-foreground">{submission.error ?? "Something went wrong."}</p>
-            <Button variant="outline" asChild>
-              <Link href="/submit">Submit it another way</Link>
-            </Button>
-          </>
-        ) : submission.status === "NEEDS_REVIEW" ? (
-          <>
-            <UserCheck className="size-6 text-amber-600" aria-hidden />
-            <h2 className="text-2xl font-bold tracking-tight">
-              <T k="result.waiting" />
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              An admin will read the evidence and publish the verdict here. We never publish an AI verdict
-              without a human check.
-            </p>
-          </>
-        ) : (
-          <>
-            <Clock className="size-6 text-primary" aria-hidden />
-            <h2 className="text-2xl font-bold tracking-tight">
-              <T k="result.checking" />
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              This usually takes about a minute. The list updates on its own. After that, a human admin checks the
-              result before it is published.
-            </p>
-          </>
-        )}
+    <section className="glass relative overflow-hidden rounded-[2.5rem] bg-card p-6 ring-1 ring-foreground/[0.07] md:p-9" data-tour="pipeline">
+      {stillRunning && <AutoRefresh seconds={3} />}
+
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+          <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", tone.bubble)}>
+            <Icon className={cn("size-6", stillRunning && "animate-pulse")} aria-hidden />
+          </span>
+          <div className="space-y-1.5">
+            {submission.status === "FAILED" ? (
+              <>
+                <h2 className="text-2xl font-bold tracking-tight">We couldn’t finish checking this</h2>
+                <p className="max-w-xl text-sm text-muted-foreground">{submission.error ?? "Something went wrong."}</p>
+              </>
+            ) : submission.status === "NEEDS_REVIEW" ? (
+              <>
+                <h2 className="text-2xl font-bold tracking-tight">
+                  <T k="result.waiting" />
+                </h2>
+                <p className="max-w-xl text-sm text-muted-foreground">
+                  An admin will read the evidence and publish the verdict here. We never publish an AI verdict without a
+                  human check.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="text-2xl font-bold tracking-tight">
+                  <T k="result.checking" />
+                </h2>
+                <p className="max-w-xl text-sm text-muted-foreground">
+                  This usually takes under a minute, and this page updates on its own. After that, an admin checks the
+                  result before it is published.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0">
+          <span className="text-3xl font-bold tabular-nums">{percent}%</span>
+          <span className="text-xs text-muted-foreground">
+            {finished} of {total} steps
+          </span>
+        </div>
       </div>
-      <div className="relative">
-        <PipelineProgress steps={submission.steps} />
-      </div>
+
+      <ProgressBar steps={submission.steps} className="mt-6" />
+
+      <PipelineMap steps={submission.steps} className="mt-8" />
+      <CurrentStep steps={submission.steps} className="mt-6 hidden md:flex" />
+      <PipelineProgress steps={submission.steps} bar={false} className="mt-6 md:hidden" />
+
+      {submission.status === "FAILED" && (
+        <Button variant="outline" asChild className="mt-6 rounded-full">
+          <Link href="/submit">Submit it another way</Link>
+        </Button>
+      )}
     </section>
   );
 }
