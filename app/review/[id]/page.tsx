@@ -50,7 +50,7 @@ export default function ReviewSubmissionPage({ params }: { params: Params }) {
 
 async function Workspace({ params }: { params: Params }) {
   const { id } = await params;
-  const user = await requireRole("REVIEWER", `/review/${id}`);
+  const user = await requireRole("ADMIN", `/review/${id}`);
   const submission = await getSubmission(id);
   if (!submission) notFound();
 

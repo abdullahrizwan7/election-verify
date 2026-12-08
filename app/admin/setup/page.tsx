@@ -45,7 +45,7 @@ async function ServiceList() {
       name: "Login (Supabase Auth)",
       connected: hasSupabase,
       env: "NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-      enables: "Real sign-in with an email link or Google. Without it, the demo accounts are used.",
+      enables: "Real sign-in: citizens use Google, admins use an admin ID and password. Without it, the demo accounts are used.",
       link: "https://supabase.com/dashboard",
     },
     {

@@ -103,7 +103,7 @@ export function VerdictForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="internalNote">
-                Note for other reviewers <span className="font-normal text-muted-foreground">(private)</span>
+                Note for other admins <span className="font-normal text-muted-foreground">(private)</span>
               </Label>
               <Textarea id="internalNote" name="internalNote" rows={2} placeholder="Anything you checked by hand." />
             </div>

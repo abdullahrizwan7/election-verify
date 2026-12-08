@@ -5,7 +5,7 @@ import type { Claim, Evidence, Stance, Verdict } from "@/lib/types";
 
 /**
  * The four jobs the AI does in the pipeline. Each returns plain data and
- * never decides anything on its own: a human reviewer makes the final call.
+ * never decides anything on its own: a human admin makes the final call.
  */
 
 const SYSTEM = `You help human fact-checkers review election-related information.
@@ -40,7 +40,7 @@ ${wrap(text)}`,
 
 /**
  * Reads an image in one request: every piece of visible text (any language), plus short
- * observations for the reviewer. Much faster and lighter than running OCR on the server.
+ * observations for the admin. Much faster and lighter than running OCR on the server.
  */
 export async function aiReadImage(image: { bytes: Buffer; mimeType: string }, caption: string | null): Promise<{ text: string; notes: string }> {
   const result = await generateJson<{ text: string; notes: string }>({
@@ -106,7 +106,7 @@ export async function aiSynthesize(input: { text: string; claims: Claim[]; evide
 
   const result = await generateJson<Suggestion>({
     system: SYSTEM,
-    prompt: `Suggest a verdict for a human reviewer.
+    prompt: `Suggest a verdict for a human admin.
 
 Submitted content:
 ${wrap(input.text.slice(0, 4000))}

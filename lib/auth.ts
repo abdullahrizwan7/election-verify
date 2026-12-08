@@ -29,12 +29,19 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
   const claims = data?.claims;
   if (!claims?.sub) return null;
 
-  const profile = await getProfile(claims.sub);
-  if (profile) return profile;
-
   const email = claims.email ?? "";
-  return { id: claims.sub, email, name: null, role: defaultRoleFor(email) };
+  const user = (await getProfile(claims.sub)) ?? { id: claims.sub, email, name: null, role: defaultRoleFor(email) };
+
+  // Passwords are for admins only; citizens sign in with Google. A password session for anyone
+  // else (for example an account made straight through the Supabase API) is ignored.
+  if (signedInWithPassword(claims) && user.role !== "ADMIN") return null;
+  return user;
 });
+
+function signedInWithPassword(claims: object): boolean {
+  const amr = (claims as { amr?: unknown }).amr;
+  return Array.isArray(amr) && amr.some((entry) => (entry as { method?: string })?.method === "password");
+}
 
 export function defaultRoleFor(email: string): Role {
   return adminEmails.includes(email.toLowerCase()) ? "ADMIN" : "USER";

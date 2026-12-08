@@ -43,7 +43,7 @@ export const services = {
 /** Pause between pipeline steps in demo mode so the progress list is easy to follow in a presentation. */
 export const demoStepDelayMs = Number(process.env.PIPELINE_STEP_DELAY_MS ?? (hasDatabase ? 0 : 700));
 
-/** Citizens can send at most this many items per hour. Reviewers and admins have no limit. */
+/** Citizens can send at most this many items per hour. Admins have no limit. */
 export const SUBMISSIONS_PER_HOUR = 10;
 
 export const STORAGE_BUCKET = "submissions";

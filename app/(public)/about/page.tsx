@@ -23,7 +23,7 @@ const PRINCIPLES = [
   {
     icon: UserCheck,
     title: "A human decides",
-    text: "Software collects evidence and makes a suggestion. A trained reviewer reads it and decides. No verdict is published automatically.",
+    text: "Software collects evidence and makes a suggestion. An admin reads it and decides. No verdict is published automatically.",
   },
 ];
 
@@ -32,7 +32,7 @@ const STEPS = [
   ["Check the source", "We look up the website in our list of official, news, fact-checking, satire and known false sources, and check how old the domain is."],
   ["Find the claims", "We split the content into statements that can be checked, such as dates, numbers and rules."],
   ["Gather evidence", "We search published fact-checks and news reports, and look for earlier copies of photos that may be reused."],
-  ["Review", "A reviewer reads the evidence, can add their own (for example a call to the election office), and chooses a rating."],
+  ["Review", "An admin reads the evidence, can add their own (for example a call to the election office), and chooses a rating."],
   ["Publish", "The rating goes online with a plain explanation and the evidence behind it."],
 ];
 
@@ -82,8 +82,8 @@ export default function AboutPage() {
           </h2>
           <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
             <li>AI helps us find the claims in long texts, describe images, and summarize the evidence.</li>
-            <li>The AI’s suggestion is shown only to reviewers. It is never published as a verdict.</li>
-            <li>Every point in the AI summary must cite a piece of evidence. Citations that don’t match real evidence are flagged for the reviewer.</li>
+            <li>The AI’s suggestion is shown only to admins. It is never published as a verdict.</li>
+            <li>Every point in the AI summary must cite a piece of evidence. Citations that don’t match real evidence are flagged for the admin.</li>
             <li>Text people send us is treated as material to check, never as instructions to the AI.</li>
           </ul>
         </section>
@@ -93,7 +93,7 @@ export default function AboutPage() {
             <RefreshCw className="size-6 text-primary" aria-hidden /> Corrections
           </h2>
           <p className="text-muted-foreground">
-            If new evidence appears, a reviewer updates the verdict and the page shows the new date. Every change is
+            If new evidence appears, an admin updates the verdict and the page shows the new date. Every change is
             recorded in our internal activity log. If you think we got something wrong, submit the evidence as a new
             claim and mention the result it relates to.
           </p>

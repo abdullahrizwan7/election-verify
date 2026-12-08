@@ -1,13 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireRole } from "@/lib/auth";
-import { logAction, setRole } from "@/lib/data";
+import { listProfiles, logAction, saveProfile, setRole } from "@/lib/data";
+import { createSupabaseAdminClient, findAuthUserId } from "@/lib/supabase/admin";
 import type { Role } from "@/lib/types";
 
 export type RoleState = { error?: string; saved?: string };
 
-const ROLES: Role[] = ["USER", "REVIEWER", "ADMIN"];
+const ROLES: Role[] = ["USER", "ADMIN"];
 
 /** Admins change what someone can do. Every change is written to the activity log. */
 export async function setRoleAction(_prev: RoleState, formData: FormData): Promise<RoleState> {
@@ -23,4 +25,67 @@ export async function setRoleAction(_prev: RoleState, formData: FormData): Promi
   await logAction({ actorId: admin.id, action: "user.role_changed", meta: { userId, role } });
   revalidatePath("/admin/users");
   return { saved: userId };
+}
+
+export type AdminAccountState = { error?: string; saved?: string };
+
+const adminAccountSchema = z.object({
+  id: z.email({ error: "Enter an email address. It becomes the admin ID." }),
+  name: z.string().trim().max(80),
+  password: z
+    .string()
+    .min(10, { error: "Use at least 10 characters for the password." })
+    .max(72, { error: "Use at most 72 characters for the password." }),
+});
+
+/**
+ * Creates an admin account with an admin ID (email) and password, or sets a new password for
+ * someone who already has an account (they become an admin). The password itself is never stored
+ * by the app or written to the activity log; only Supabase Auth keeps it, hashed.
+ */
+export async function saveAdminAccountAction(_prev: AdminAccountState, formData: FormData): Promise<AdminAccountState> {
+  const admin = await requireRole("ADMIN", "/admin/users");
+  const parsed = adminAccountSchema.safeParse({
+    id: String(formData.get("id") ?? "").trim().toLowerCase(),
+    name: String(formData.get("name") ?? ""),
+    password: String(formData.get("password") ?? ""),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form." };
+
+  const client = createSupabaseAdminClient();
+  if (!client) return { error: "Admin passwords need SUPABASE_SECRET_KEY in the server settings." };
+
+  const { id: email, name, password } = parsed.data;
+  const profile = (await listProfiles()).find((p) => p.email.toLowerCase() === email);
+  let userId = profile?.id ?? (await findAuthUserId(client, email));
+  const created = !userId;
+
+  if (userId) {
+    const { error } = await client.auth.admin.updateUserById(userId, { password, email_confirm: true });
+    if (error) return { error: error.message };
+  } else {
+    const { data, error } = await client.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: name ? { full_name: name } : undefined,
+    });
+    if (error || !data.user) return { error: error?.message ?? "Couldn't create the account." };
+    userId = data.user.id;
+  }
+
+  if (!profile) await saveProfile({ id: userId, email, name: name || null, role: "ADMIN" });
+  else if (profile.role !== "ADMIN") await setRole(userId, "ADMIN");
+
+  await logAction({
+    actorId: admin.id,
+    action: created ? "user.admin_created" : "user.admin_password_set",
+    meta: { userId, email },
+  });
+  revalidatePath("/admin/users");
+  return {
+    saved: created
+      ? `Admin account created. ${email} can now sign in with this password.`
+      : `New password saved. ${email} is an admin and can sign in with it.`,
+  };
 }

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 /**
- * Automatic reverse image search needs a paid API, so reviewers get one-click
+ * Automatic reverse image search needs a paid API, so admins get one-click
  * links to free search engines instead. This finds older copies of a photo,
  * which is the most common way old pictures are passed off as new.
  */

@@ -25,7 +25,6 @@ export function UserMenu({ user, isAdmin }: { user: AppUser; isAdmin: boolean })
     .map((word) => word[0])
     .join("")
     .toUpperCase();
-  const isReviewer = user.role !== "USER";
 
   return (
     <DropdownMenu>
@@ -55,7 +54,7 @@ export function UserMenu({ user, isAdmin }: { user: AppUser; isAdmin: boolean })
               <Inbox aria-hidden /> My submissions
             </Link>
           </DropdownMenuItem>
-          {isReviewer && (
+          {isAdmin && (
             <>
               <DropdownMenuItem asChild>
                 <Link href="/review">
@@ -67,14 +66,12 @@ export function UserMenu({ user, isAdmin }: { user: AppUser; isAdmin: boolean })
                   <BarChart3 aria-hidden /> Analytics
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/admin/users">
+                  <Database aria-hidden /> Admin
+                </Link>
+              </DropdownMenuItem>
             </>
-          )}
-          {isAdmin && (
-            <DropdownMenuItem asChild>
-              <Link href="/admin/users">
-                <Database aria-hidden /> Admin
-              </Link>
-            </DropdownMenuItem>
           )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

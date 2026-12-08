@@ -8,7 +8,7 @@ import type { Claim, NewEvidence, Source, Stance } from "@/lib/types";
  * Finds news articles and official pages about each claim with Tavily
  * (a search API made for AI apps, with free monthly credits).
  * If the AI is connected it also decides whether each result supports or
- * contradicts the claim. Otherwise results are marked neutral for the reviewer.
+ * contradicts the claim. Otherwise results are marked neutral for the admin.
  */
 
 interface TavilyResponse {

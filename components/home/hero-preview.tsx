@@ -117,7 +117,7 @@ export function HeroPreview({ data }: { data: PreviewData }) {
           </nav>
 
           <div className="min-w-0 space-y-4">
-            <nav aria-label="Reviewer pages" className="mx-auto flex w-fit items-center gap-0.5 rounded-full bg-card p-1 ring-1 ring-foreground/[0.07]">
+            <nav aria-label="Admin pages" className="mx-auto flex w-fit items-center gap-0.5 rounded-full bg-card p-1 ring-1 ring-foreground/[0.07]">
               {TABS.map((tab, i) => (
                 <Link
                   key={tab.href}
@@ -210,7 +210,7 @@ export function HeroPreview({ data }: { data: PreviewData }) {
             <UserCheck className="size-3.5" aria-hidden />
           </span>
           <span className="text-xs font-semibold">
-            {data.waiting === 1 ? "1 claim waiting for a reviewer" : `${data.waiting} claims waiting for a reviewer`}
+            {data.waiting === 1 ? "1 claim waiting for an admin" : `${data.waiting} claims waiting for an admin`}
           </span>
         </Link>
       </FloatingChip>

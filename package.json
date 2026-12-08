@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "check:services": "tsx scripts/check-services.ts",
     "setup:supabase": "tsx scripts/setup-supabase.ts",
+    "admin:password": "node scripts/set-admin-password.mjs",
     "docs:pdf": "node scripts/workflow-pdf.mjs",
     "docs:report": "node scripts/project-report.mjs",
     "video": "node scripts/render-video.mjs",

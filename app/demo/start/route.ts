@@ -5,7 +5,7 @@ import { DEMO_USERS } from "@/lib/data/demo-data";
 
 /**
  * Used by presenter mode to switch demo accounts between steps, for example
- * /demo/start?as=reviewer&next=/review. Only works in demo mode: with real
+ * /demo/start?as=admin&next=/review. Only works in demo mode: with real
  * Supabase login it just goes to the page.
  */
 export function GET(request: NextRequest) {

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { WorkspaceDock } from "@/components/layout/workspace-dock";
 
-/** Wraps reviewer and admin pages: the dark dock on the left, content beside it. */
+/** Wraps admin and admin pages: the dark dock on the left, content beside it. */
 export function WorkspaceFrame({ children }: { children: React.ReactNode }) {
   return (
     <>

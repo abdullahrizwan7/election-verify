@@ -15,7 +15,7 @@ const initialState: EvidenceState = {};
 const selectClass =
   "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
 
-/** Lets a reviewer record evidence they found themselves, such as a call to the election office. */
+/** Lets an admin record evidence they found themselves, such as a call to the election office. */
 export function AddEvidenceForm({ submissionId, claims }: { submissionId: string; claims: Claim[] }) {
   const [state, formAction, pending] = useActionState(addEvidenceAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);

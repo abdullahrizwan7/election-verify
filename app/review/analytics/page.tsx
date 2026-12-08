@@ -36,7 +36,7 @@ export default function AnalyticsPage({ searchParams }: { searchParams: SearchPa
         icon={BarChart3}
         title="Review"
         muted="analytics."
-        description="How many claims arrive, what we find, and how often reviewers agree with the AI."
+        description="How many claims arrive, what we find, and how often admins agree with the AI."
       />
       <Suspense fallback={<DashboardSkeleton />}>
         <Dashboard searchParams={searchParams} />
@@ -46,7 +46,7 @@ export default function AnalyticsPage({ searchParams }: { searchParams: SearchPa
 }
 
 async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
-  await requireRole("REVIEWER", "/review/analytics");
+  await requireRole("ADMIN", "/review/analytics");
   const { range: raw } = await searchParams;
   const range = RANGES.includes(Number(raw)) ? Number(raw) : 30;
   const data = await getAnalytics(range);
@@ -57,7 +57,7 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
   const tiles = [
     { label: "Claims submitted", value: data.totals.submitted, suffix: "", icon: Inbox },
     { label: "Verdicts published", value: data.totals.published, suffix: "", icon: CheckCircle2 },
-    { label: "Reviewers agreed with the AI", value: agreementPct, suffix: "%", icon: BrainCircuit },
+    { label: "Admins agreed with the AI", value: agreementPct, suffix: "%", icon: BrainCircuit },
     { label: "Median time to a verdict", value: data.medianReviewHours ?? 0, suffix: " h", icon: Clock },
   ];
 
@@ -103,7 +103,7 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Claims per day</CardTitle>
-          <CardDescription>Items people sent us, and verdicts our reviewers published.</CardDescription>
+          <CardDescription>Items people sent us, and verdicts our admins published.</CardDescription>
         </CardHeader>
         <CardContent>
           <ActivityChart data={data.daily} />
@@ -137,7 +137,7 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Published verdicts</CardTitle>
-            <CardDescription>What our reviewers concluded.</CardDescription>
+            <CardDescription>What our admins concluded.</CardDescription>
           </CardHeader>
           <CardContent>
             <VerdictBars data={data.verdicts} />
@@ -145,9 +145,9 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
         </Card>
         <Card data-tour="analytics">
           <CardHeader>
-            <CardTitle className="text-base">AI suggestion vs. reviewer decision</CardTitle>
+            <CardTitle className="text-base">AI suggestion vs. admin decision</CardTitle>
             <CardDescription>
-              Reviewers agreed with the AI on {data.agreement.agreed} of {data.agreement.reviewed} items. The rest show why a
+              Admins agreed with the AI on {data.agreement.agreed} of {data.agreement.reviewed} items. The rest show why a
               human check matters.
             </CardDescription>
           </CardHeader>

@@ -69,7 +69,7 @@ async function submitClaim(_prev: SubmitState, formData: FormData): Promise<Subm
     caption: String(formData.get("caption") ?? ""),
   };
 
-  // 2. Limit how much one person can send, so nobody can flood the reviewers.
+  // 2. Limit how much one person can send, so nobody can flood the admins.
   if (user.role === "USER") {
     const lastHour = await countSubmissionsSince(user.id, new Date(Date.now() - 60 * 60 * 1000));
     if (lastHour >= SUBMISSIONS_PER_HOUR) {

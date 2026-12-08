@@ -21,7 +21,7 @@ export function EvidenceList({
   evidence: Evidence[];
   claims: Claim[];
   kinds?: EvidenceKind[];
-  /** Reviewers see evidence IDs so they can match the AI summary's citations. */
+  /** Admins see evidence IDs so they can match the AI summary's citations. */
   showIds?: boolean;
 }) {
   const items = kinds ? evidence.filter((e) => kinds.includes(e.kind)) : evidence;

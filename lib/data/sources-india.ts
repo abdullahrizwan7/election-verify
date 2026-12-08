@@ -3,7 +3,7 @@ import type { Source } from "@/lib/types";
 /**
  * Real trusted sources for elections in India.
  *
- * Trust scores (0-100) are a starting point for reviewers, not a final judgement.
+ * Trust scores (0-100) are a starting point for admins, not a final judgement.
  * Admins can change them, add state election offices, or add sites with a
  * record of false stories at /admin/sources.
  *

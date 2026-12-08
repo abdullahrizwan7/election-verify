@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     template: "%s · ElectionVerify",
   },
   description:
-    "Submit election news links, messages or images. AI gathers evidence and a human reviewer publishes the verdict.",
+    "Submit election news links, messages or images. AI gathers evidence and a human admin publishes the verdict.",
 };
 
 /** The browser and phone status bar take the app's colors. */

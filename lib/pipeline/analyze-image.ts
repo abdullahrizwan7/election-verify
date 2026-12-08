@@ -68,7 +68,7 @@ export function buildMetadataEvidence(meta: ImageMetadata | null): NewEvidence {
     meta.takenAt && `Date taken: ${formatDateTime(meta.takenAt)}`,
     meta.camera && `Camera: ${meta.camera}`,
     meta.software && `Edited or saved with: ${meta.software}`,
-    // We never show the location publicly; reviewers only learn that it exists.
+    // We never show the location publicly; admins only learn that it exists.
     meta.hasGps && "GPS location present (hidden from the public page)",
   ].filter(Boolean);
 

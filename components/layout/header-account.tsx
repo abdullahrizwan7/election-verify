@@ -19,7 +19,7 @@ export async function HeaderAccount() {
 
   return (
     <>
-      {hasRole(user, "REVIEWER") && (
+      {hasRole(user, "ADMIN") && (
         <Button size="sm" asChild className="mx-0.5 hidden h-9 rounded-full px-4 lg:inline-flex">
           <Link href="/review">Workspace</Link>
         </Button>

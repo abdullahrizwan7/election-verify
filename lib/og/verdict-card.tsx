@@ -47,7 +47,7 @@ export function renderVerdictCard(submission: SubmissionDetail | null, headers?:
           )}
         </div>
         <div style={{ display: "flex", fontSize: 24, color: "#94a3b8" }}>
-          {verdict ? "Checked by a human reviewer · see the evidence on ElectionVerify" : "A human reviewer publishes every verdict"}
+          {verdict ? "Checked by a human admin · see the evidence on ElectionVerify" : "A human admin publishes every verdict"}
         </div>
       </div>
     ),

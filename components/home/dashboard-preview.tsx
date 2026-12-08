@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Live numbers under the hero. Phones get three simple tiles; larger screens get
- * the tilting preview of the reviewer workspace.
+ * the tilting preview of the admin workspace.
  */
 export async function DashboardPreview() {
   const [stats, published, sources] = await Promise.all([getStats(), listPublished(), listSources()]);
