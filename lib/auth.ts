@@ -4,9 +4,10 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { DEMO_COOKIE, ROLE_RANK } from "@/lib/auth-constants";
-import { adminEmails, hasSupabase } from "@/lib/config";
+import { adminEmails, hasDatabase, hasSupabase } from "@/lib/config";
 import { getProfile } from "@/lib/data";
 import { DEMO_USERS } from "@/lib/data/demo-data";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AppUser, Role } from "@/lib/types";
 
@@ -30,7 +31,7 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
   if (!claims?.sub) return null;
 
   const email = claims.email ?? "";
-  const user = (await getProfile(claims.sub)) ?? { id: claims.sub, email, name: null, role: defaultRoleFor(email) };
+  const user = (await findProfile(claims.sub)) ?? { id: claims.sub, email, name: null, role: defaultRoleFor(email) };
 
   // Passwords are for admins only; citizens sign in with Google. A password session for anyone
   // else (for example an account made straight through the Supabase API) is ignored.
@@ -41,6 +42,20 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
 function signedInWithPassword(claims: object): boolean {
   const amr = (claims as { amr?: unknown }).amr;
   return Array.isArray(amr) && amr.some((entry) => (entry as { method?: string })?.method === "password");
+}
+
+/**
+ * Reads someone's profile (and so their role). Without a database connection (for example a local
+ * copy that only has the Supabase keys), data lives in memory, so the role is read straight from
+ * the Supabase Profile table with the secret key instead.
+ */
+export async function findProfile(id: string): Promise<AppUser | null> {
+  const profile = await getProfile(id);
+  if (profile || hasDatabase) return profile;
+  const client = createSupabaseAdminClient();
+  if (!client) return null;
+  const { data } = await client.from("Profile").select("id, email, name, role").eq("id", id).maybeSingle();
+  return (data as AppUser | null) ?? null;
 }
 
 export function defaultRoleFor(email: string): Role {

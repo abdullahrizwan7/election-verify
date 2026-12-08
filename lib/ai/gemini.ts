@@ -19,6 +19,9 @@ export type GeminiSchema =
 /** Responses that mean "try again later", not "your request is wrong". */
 const BUSY_STATUSES = new Set([429, 500, 503]);
 
+/** How long one AI request may take. Each step has a rule-based fallback, so it is better to move on than to wait. */
+const CALL_TIMEOUT_MS = 20_000;
+
 export function isAiConfigured(): boolean {
   return Boolean(services.gemini.apiKey);
 }
@@ -38,26 +41,41 @@ export async function generateJson<T>(options: {
   }
   parts.push({ text: options.prompt });
 
-  const body = JSON.stringify({
-    systemInstruction: { parts: [{ text: options.system }] },
-    contents: [{ role: "user", parts }],
-    generationConfig: { responseMimeType: "application/json", responseSchema: options.schema, temperature: 0.2 },
-  });
-  const send = (name: string) =>
+  const request = (thinking: boolean) =>
+    JSON.stringify({
+      systemInstruction: { parts: [{ text: options.system }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: options.schema,
+        temperature: 0.2,
+        // These are short, structured tasks: skipping the model's "thinking" makes each answer
+        // come back in a few seconds instead of half a minute.
+        ...(thinking ? {} : { thinkingConfig: { thinkingBudget: 0 } }),
+      },
+    });
+  const send = (name: string, thinking: boolean) =>
     fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      signal: AbortSignal.timeout(60_000),
-      body,
+      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+      body: request(thinking),
     });
-  // A dropped connection (flaky Wi-Fi, a network firewall) gets two more tries.
+  // A dropped connection (flaky Wi-Fi, a network firewall) gets one more try. A request that
+  // timed out is not repeated: the step falls back to the built-in rules instead of waiting longer.
   const call = async (name: string): Promise<Response> => {
     for (let attempt = 1; ; attempt++) {
       try {
-        return await send(name);
+        let response = await send(name, false);
+        // Some models don't accept the "no thinking" setting. Ask again without it.
+        if (response.status === 400) {
+          const detail = await response.clone().text().catch(() => "");
+          if (/thinking/i.test(detail)) response = await send(name, true);
+        }
+        return response;
       } catch (error) {
-        if (attempt >= 3) throw error;
-        await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+        if (attempt >= 2 || (error instanceof Error && error.name === "TimeoutError")) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
   };

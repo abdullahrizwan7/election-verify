@@ -3,10 +3,10 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { defaultRoleFor } from "@/lib/auth";
+import { defaultRoleFor, findProfile } from "@/lib/auth";
 import { DEMO_COOKIE } from "@/lib/auth-constants";
 import { hasSupabase } from "@/lib/config";
-import { getProfile, logAction, saveProfile } from "@/lib/data";
+import { logAction, saveProfile } from "@/lib/data";
 import { DEMO_USERS } from "@/lib/data/demo-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -48,7 +48,7 @@ export async function adminSignIn(_prev: AdminSignInState, formData: FormData): 
   if (error || !data.user) return { error: "That admin ID and password don't match." };
 
   const email = data.user.email ?? parsed.data.id;
-  const profile = await getProfile(data.user.id);
+  const profile = await findProfile(data.user.id);
   const isAdmin = profile ? profile.role === "ADMIN" : defaultRoleFor(email) === "ADMIN";
   if (!isAdmin) {
     await supabase.auth.signOut();

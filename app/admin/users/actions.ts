@@ -34,7 +34,7 @@ const adminAccountSchema = z.object({
   name: z.string().trim().max(80),
   password: z
     .string()
-    .min(10, { error: "Use at least 10 characters for the password." })
+    .min(8, { error: "Use at least 8 characters for the password." })
     .max(72, { error: "Use at most 72 characters for the password." }),
 });
 
@@ -57,7 +57,9 @@ export async function saveAdminAccountAction(_prev: AdminAccountState, formData:
 
   const { id: email, name, password } = parsed.data;
   const profile = (await listProfiles()).find((p) => p.email.toLowerCase() === email);
-  let userId = profile?.id ?? (await findAuthUserId(client, email));
+  // Look the sign-in account up in Supabase itself: a profile can outlive its account
+  // (for example when the account was deleted in the Supabase dashboard).
+  let userId = await findAuthUserId(client, email);
   const created = !userId;
 
   if (userId) {
@@ -74,8 +76,16 @@ export async function saveAdminAccountAction(_prev: AdminAccountState, formData:
     userId = data.user.id;
   }
 
-  if (!profile) await saveProfile({ id: userId, email, name: name || null, role: "ADMIN" });
-  else if (profile.role !== "ADMIN") await setRole(userId, "ADMIN");
+  if (!profile) {
+    await saveProfile({ id: userId, email, name: name || null, role: "ADMIN" });
+  } else if (profile.id !== userId) {
+    // Move the old profile (and its activity log entries) to the new sign-in account.
+    const { error } = await client.from("Profile").update({ id: userId, role: "ADMIN" }).eq("id", profile.id);
+    if (error) return { error: `The account was saved, but its profile couldn't be updated: ${error.message}` };
+    await client.from("AuditLog").update({ actorId: userId }).eq("actorId", profile.id);
+  } else if (profile.role !== "ADMIN") {
+    await setRole(userId, "ADMIN");
+  }
 
   await logAction({
     actorId: admin.id,

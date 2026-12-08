@@ -35,11 +35,11 @@ export function AdminAccountForm() {
           type="password"
           autoComplete="new-password"
           required
-          minLength={10}
+          minLength={8}
           maxLength={72}
           className="h-11 rounded-2xl"
         />
-        <p className="text-xs text-muted-foreground">At least 10 characters. Share it with the new admin in person, not by email.</p>
+        <p className="text-xs text-muted-foreground">At least 8 characters. Share it with the new admin in person, not by email.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Button type="submit" disabled={pending} className="h-11 rounded-full px-6">

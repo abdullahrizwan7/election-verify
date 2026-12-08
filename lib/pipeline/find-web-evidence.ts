@@ -46,40 +46,43 @@ async function search(query: string, includeDomains: string[] | null): Promise<R
 }
 
 export async function findWebEvidence(claims: Claim[], sources: Source[]): Promise<NewEvidence[]> {
-  const evidence: NewEvidence[] = [];
   const trusted = trustedSearchDomains(sources);
+  // The claims are searched at the same time, so three claims take about as long as one.
+  const perClaim = await Promise.all(claims.slice(0, 3).map((claim) => evidenceForClaim(claim, trusted, sources)));
+  return perClaim.flat();
+}
 
-  for (const claim of claims.slice(0, 3)) {
-    // Trusted sites first. Only search the open web if they have little to say.
-    let results = trusted.length > 0 ? await search(claim.text, trusted) : [];
-    if (results.length < 2) {
-      const seen = new Set(results.map((r) => r.url));
-      const open = (await search(claim.text, null)).filter((r) => !seen.has(r.url));
-      results = [...results, ...open].slice(0, 4);
-    }
-    if (results.length === 0) continue;
-
-    let stances: Stance[] = results.map(() => "NEUTRAL");
-    if (isAiConfigured()) {
-      stances = await aiClassifyStances(claim.text, results).catch(() => stances);
-    }
-
-    results.forEach((r, i) => {
-      const domain = domainOf(r.url);
-      const known = sources.find((s) => domain === s.domain || domain?.endsWith(`.${s.domain}`));
-      const date = r.published ? new Date(r.published) : null;
-      evidence.push({
-        claimId: claim.id,
-        kind: "WEB_SOURCE",
-        title: r.title,
-        url: r.url,
-        publisher: known ? `${known.name} (${known.type === "OFFICIAL" ? "official" : `trust ${known.trust}/100`})` : domain,
-        rating: null,
-        stance: stances[i],
-        snippet: r.snippet || null,
-        publishedAt: date && !Number.isNaN(date.getTime()) ? date : null,
-      });
-    });
+async function evidenceForClaim(claim: Claim, trusted: string[], sources: Source[]): Promise<NewEvidence[]> {
+  const evidence: NewEvidence[] = [];
+  // Trusted sites first. Only search the open web if they have little to say.
+  let results = trusted.length > 0 ? await search(claim.text, trusted) : [];
+  if (results.length < 2) {
+    const seen = new Set(results.map((r) => r.url));
+    const open = (await search(claim.text, null)).filter((r) => !seen.has(r.url));
+    results = [...results, ...open].slice(0, 4);
   }
+  if (results.length === 0) return evidence;
+
+  let stances: Stance[] = results.map(() => "NEUTRAL");
+  if (isAiConfigured()) {
+    stances = await aiClassifyStances(claim.text, results).catch(() => stances);
+  }
+
+  results.forEach((r, i) => {
+    const domain = domainOf(r.url);
+    const known = sources.find((s) => domain === s.domain || domain?.endsWith(`.${s.domain}`));
+    const date = r.published ? new Date(r.published) : null;
+    evidence.push({
+      claimId: claim.id,
+      kind: "WEB_SOURCE",
+      title: r.title,
+      url: r.url,
+      publisher: known ? `${known.name} (${known.type === "OFFICIAL" ? "official" : `trust ${known.trust}/100`})` : domain,
+      rating: null,
+      stance: stances[i],
+      snippet: r.snippet || null,
+      publishedAt: date && !Number.isNaN(date.getTime()) ? date : null,
+    });
+  });
   return evidence;
 }
